@@ -122,19 +122,27 @@ cd backend
 
 ### 第五步：启动服务器
 
-运行启动脚本：
+**方法一：双击启动（推荐）**
+
+双击项目根目录下的 `启动服务器.ps1` 文件。
+
+**方法二：PowerShell命令启动**
 
 ```powershell
-.\run.bat
-```
-
-或直接运行：
-
-```powershell
+cd "E:\微信download中心\信息系统综合设计课设\AI_work_space\员工出差管理系统项目\backend"
 .\server.exe
 ```
 
+**方法三：使用启动脚本**
+
+```powershell
+# 在项目根目录下
+.\启动服务器.ps1
+```
+
 服务器启动成功后会显示：`Server running on http://localhost:8080`
+
+**注意**：首次启动前，请确保MySQL服务已启动，且数据库已初始化完成。
 
 ### 第六步：访问系统
 
