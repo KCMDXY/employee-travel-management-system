@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>员工信息管理 - 管理员端</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>员工信息管理</h1>
+        
+        <form method="post" action="/admin/add_employee">
+            <h3>添加员工</h3>
+            <label>工号：</label>
+            <input type="text" name="emp_id" required>
+            
+            <label>姓名：</label>
+            <input type="text" name="emp_name" required>
+            
+            <label>性别：</label>
+            <input type="text" name="emp_gender" required>
+            
+            <label>部门：</label>
+            <input type="text" name="dept_id" required>
+            
+            <label>职位：</label>
+            <input type="text" name="emp_position" required>
+            
+            <label>身份证号：</label>
+            <input type="text" name="emp_id_card">
+            
+            <label>薪资账号：</label>
+            <input type="text" name="emp_salary_account" required>
+            
+            <label>公务卡号：</label>
+            <input type="text" name="emp_business_card">
+            
+            <input type="submit" value="添加员工">
+        </form>
+        
+        <p><a href="/admin">返回首页</a></p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>个人信息 - 员工端</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>个人信息管理</h1>
+        
+        <form method="post" action="/employee/update_profile">
+            <h3>查询个人信息</h3>
+            <label>工号：</label>
+            <input type="text" name="emp_id" required placeholder="请输入您的工号">
+            <input type="submit" value="查询">
+        </form>
+        
+        <p><a href="/employee">返回首页</a></p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>出差申请 - 员工端</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>出差申请</h1>
+        
+        <form method="post" action="/employee/submit_apply">
+            <label>工号：</label>
+            <input type="text" name="emp_id" required placeholder="请输入您的工号">
+            
+            <label>出差地点：</label>
+            <input type="text" name="app_location" required placeholder="请输入出差地点">
+            
+            <label>开始时间：</label>
+            <input type="datetime-local" name="app_start_time" required>
+            
+            <label>结束时间：</label>
+            <input type="datetime-local" name="app_end_time" required>
+            
+            <label>申请理由：</label>
+            <textarea name="app_reason" required placeholder="请输入出差理由"></textarea>
+            
+            <input type="submit" value="提交申请">
+        </form>
+        
+        <p><a href="/employee">返回首页</a></p>
+    </div>
+</body>
+</html>

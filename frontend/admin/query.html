@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>查询模块 - 管理员端</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>查询模块</h1>
+        
+        <form method="post" action="/admin/do_query">
+            <h3>查询方式</h3>
+            <input type="radio" name="type" value="exact" checked>精确查询（按工号或姓名）<br>
+            <input type="radio" name="type" value="fuzzy">模糊查询（按部门或职位）<br>
+            
+            <label>关键词：</label>
+            <input type="text" name="keyword" placeholder="请输入查询关键词">
+            
+            <input type="submit" value="查询">
+        </form>
+        
+        <table>
+            <tr>
+                <th>工号</th>
+                <th>姓名</th>
+                <th>性别</th>
+                <th>部门</th>
+                <th>职位</th>
+            </tr>
+            <!-- 查询结果将显示在这里 -->
+        </table>
+        
+        <p><a href="/admin">返回首页</a></p>
+    </div>
+</body>
+</html>
