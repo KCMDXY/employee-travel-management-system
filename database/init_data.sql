@@ -1,5 +1,13 @@
 USE business_trip_system;
 
+SET FOREIGN_KEY_CHECKS = 0;
+DELETE FROM trip_notification;
+DELETE FROM business_trip;
+DELETE FROM trip_application;
+DELETE FROM employee;
+DELETE FROM department;
+SET FOREIGN_KEY_CHECKS = 1;
+
 INSERT INTO department (dept_id, dept_name) VALUES
 ('D001', '技术部'),
 ('D002', '市场部'),
@@ -17,7 +25,9 @@ UPDATE department SET dept_manager = 'E002' WHERE dept_id = 'D002';
 UPDATE department SET dept_manager = 'E003' WHERE dept_id = 'D003';
 
 INSERT INTO business_trip (trip_id, trip_location, trip_start_time, trip_end_time, emp_id, trip_description, trip_status) VALUES
-('TRIP_20240115090000_E001', '上海', '2024-01-15 09:00:00', '2024-01-18 18:00:00', 'E001', '参加技术研讨会', '已完成'),
+('TRIP_20240115090000_E001', '上海', '2024-01-15 09:00:00', '2024-01-18 18:00:00', 'E001', '参加技术研讨会', '已完成');
+SELECT SLEEP(1);
+INSERT INTO business_trip (trip_id, trip_location, trip_start_time, trip_end_time, emp_id, trip_description, trip_status) VALUES
 ('TRIP_20240220100000_E002', '广州', '2024-02-20 10:00:00', '2024-02-23 18:00:00', 'E002', '客户拜访', '进行中');
 
 

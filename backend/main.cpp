@@ -49,30 +49,9 @@ std::map<std::string, std::string> parse_form_data(const std::string& data) {
 }
 
 std::string get_footer() {
-    return R"(</div></main>
-<script>
-if (window.lucide) lucide.createIcons();
-const canvas = document.getElementById('particle-canvas');
-const ctx = canvas.getContext('2d');
-let width, height;
-let particles = [];
-const pColors = ['#0066ff', '#ff6b35', '#00ffa3'];
-let mouse = { x: null, y: null, radius: 150 };
-window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
-window.addEventListener('mouseout', () => { mouse.x = undefined; mouse.y = undefined; });
-function resizeCanvas() { width = window.innerWidth; height = window.innerHeight; canvas.width = width; canvas.height = height; }
-class Particle {
-    constructor() { this.x = Math.random() * width; this.y = Math.random() * height; this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5; this.radius = Math.random() * 2 + 1; this.color = pColors[Math.floor(Math.random() * pColors.length)]; }
-    draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.globalAlpha = 0.6; ctx.fill(); ctx.globalAlpha = 1; }
-    update() { this.x += this.vx; this.y += this.vy; if (this.x < 0) this.x = width; if (this.x > width) this.x = 0; if (this.y < 0) this.y = height; if (this.y > height) this.y = 0; if (mouse.x != null) { let dx = mouse.x - this.x; let dy = mouse.y - this.y; let distance = Math.sqrt(dx * dx + dy * dy); if (distance < mouse.radius) { const fdX = dx / distance; const fdY = dy / distance; const force = (mouse.radius - distance) / mouse.radius; this.x -= fdX * force * 2; this.y -= fdY * force * 2; } } this.draw(); }
-}
-function initParticles() { particles = []; const num = Math.min(Math.floor(window.innerWidth / 15), 100); for (let i = 0; i < num; i++) particles.push(new Particle()); }
-function animate() { requestAnimationFrame(animate); ctx.clearRect(0, 0, width, height); for (let i = 0; i < particles.length; i++) { particles[i].update(); for (let j = i; j < particles.length; j++) { let dx = particles[i].x - particles[j].x; let dy = particles[i].y - particles[j].y; let d = Math.sqrt(dx * dx + dy * dy); if (d < 120) { ctx.beginPath(); ctx.strokeStyle = particles[i].color; ctx.globalAlpha = 0.2 * (1 - d/120); ctx.lineWidth = 1; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); ctx.globalAlpha = 1; } } } }
-window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
-resizeCanvas(); initParticles(); animate();
-const header = document.getElementById('navbar');
-window.addEventListener('scroll', () => { if (window.scrollY > 50) header.classList.add('scrolled'); else header.classList.remove('scrolled'); });
-</script></body></html>)";
+    return R"(</div></div></div>
+<script>lucide.createIcons();</script>
+</body></html>)";
 }
 
 void setup_routes(httplib::Server& server) {
@@ -80,63 +59,61 @@ void setup_routes(httplib::Server& server) {
         std::string html = R"(<!DOCTYPE html><html lang="zh-CN"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>员工出差管理系统</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
 <script src="https://unpkg.com/lucide@latest"></script>
+<style>
+.home-layout { display: flex; flex-direction: column; min-height: 100vh; background: #f0f2f5; }
+.home-nav { height: 56px; background: #001529; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+.home-nav .logo { font-size: 18px; font-weight: 700; letter-spacing: 2px; color: #fff; }
+.home-nav-links { display: flex; gap: 8px; }
+.home-nav-links a { display: flex; align-items: center; gap: 6px; padding: 7px 18px; border-radius: 6px; color: rgba(255,255,255,0.65); text-decoration: none; font-size: 14px; transition: all 0.2s; }
+.home-nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.home-nav-links a svg { width: 16px; height: 16px; }
+.home-hero { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px; }
+.home-hero-content { max-width: 600px; }
+.home-hero h1 { font-size: 48px; font-weight: 700; color: #1f2937; margin-bottom: 12px; }
+.home-hero p { font-size: 16px; color: #6b7280; margin-bottom: 40px; }
+.home-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.home-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 32px 28px; text-decoration: none; color: #1f2937; text-align: left; transition: all 0.3s; display: flex; flex-direction: column; align-items: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.home-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-2px); border-color: #1677ff; }
+.home-card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.home-card-icon svg { width: 24px; height: 24px; }
+.home-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.home-card p { font-size: 13px; color: #6b7280; margin: 0; }
+.home-footer { text-align: center; padding: 16px; font-size: 12px; color: #9ca3af; }
+</style>
 </head><body>
-<canvas id="particle-canvas"></canvas>
-<header id="navbar">
-<div class="container nav-container">
-<a href="/" class="logo serif">TRIP MANAGER</a>
-<nav class="nav-links">
-<a href="/" class="nav-btn active"><i data-lucide="home"></i><span>首页</span></a>
-<a href="/employee" class="nav-btn"><i data-lucide="user"></i><span>员工端</span></a>
-<a href="/admin" class="nav-btn"><i data-lucide="settings"></i><span>管理员端</span></a>
+<div class="home-layout">
+<nav class="home-nav">
+<div class="logo">TRIP MANAGER</div>
+<div class="home-nav-links">
+<a href="/"><i data-lucide="home"></i> 首页</a>
+<a href="/employee"><i data-lucide="user"></i> 员工端</a>
+<a href="/admin"><i data-lucide="shield"></i> 管理端</a>
+</div>
 </nav>
-</div>
-</header>
-<main>
-<section id="hero" class="container">
-<span class="hero-issue mono">ISSUE 01 · BUSINESS TRIP SYSTEM</span>
-<h1 class="hero-title serif">员工出差<br>管理系统</h1>
-<p class="hero-subtitle sans">高效管理出差流程，提升团队协作效率</p>
-<div class="menu-grid">
-<a href="/employee" class="menu-card menu-employee">
-<div class="menu-card-icon"><i data-lucide="user"></i></div>
-<h3 class="serif">员工端</h3>
-<p class="sans">个人信息管理、出差申请、任务确认</p>
+<div class="home-hero">
+<div class="home-hero-content">
+<h1>员工出差管理系统</h1>
+<p>高效管理出差流程，提升团队协作效率</p>
+<div class="home-cards">
+<a href="/employee" class="home-card">
+<div class="home-card-icon" style="background: #e6f4ff; color: #1677ff;"><i data-lucide="user"></i></div>
+<h3>员工端</h3>
+<p>个人信息管理、出差申请、任务确认</p>
 </a>
-<a href="/admin" class="menu-card menu-admin">
-<div class="menu-card-icon"><i data-lucide="settings"></i></div>
-<h3 class="serif">管理员端</h3>
-<p class="sans">员工管理、审批流程、任务调度</p>
+<a href="/admin" class="home-card">
+<div class="home-card-icon" style="background: #f6ffed; color: #52c41a;"><i data-lucide="shield"></i></div>
+<h3>管理员端</h3>
+<p>员工管理、审批流程、任务调度</p>
 </a>
 </div>
-</section>
-</main>
-<script>
-lucide.createIcons();
-const canvas = document.getElementById('particle-canvas');
-const ctx = canvas.getContext('2d');
-let width, height;
-let particles = [];
-const pColors = ['#0066ff', '#ff6b35', '#00ffa3'];
-let mouse = { x: null, y: null, radius: 150 };
-window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
-window.addEventListener('mouseout', () => { mouse.x = undefined; mouse.y = undefined; });
-function resizeCanvas() { width = window.innerWidth; height = window.innerHeight; canvas.width = width; canvas.height = height; }
-class Particle {
-    constructor() { this.x = Math.random() * width; this.y = Math.random() * height; this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5; this.radius = Math.random() * 2 + 1; this.color = pColors[Math.floor(Math.random() * pColors.length)]; }
-    draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.globalAlpha = 0.6; ctx.fill(); ctx.globalAlpha = 1; }
-    update() { this.x += this.vx; this.y += this.vy; if (this.x < 0) this.x = width; if (this.x > width) this.x = 0; if (this.y < 0) this.y = height; if (this.y > height) this.y = 0; if (mouse.x != null) { let dx = mouse.x - this.x; let dy = mouse.y - this.y; let distance = Math.sqrt(dx * dx + dy * dy); if (distance < mouse.radius) { const fdX = dx / distance; const fdY = dy / distance; const force = (mouse.radius - distance) / mouse.radius; this.x -= fdX * force * 2; this.y -= fdY * force * 2; } } this.draw(); }
-}
-function initParticles() { particles = []; const num = Math.min(Math.floor(window.innerWidth / 15), 100); for (let i = 0; i < num; i++) particles.push(new Particle()); }
-function animate() { requestAnimationFrame(animate); ctx.clearRect(0, 0, width, height); for (let i = 0; i < particles.length; i++) { particles[i].update(); for (let j = i; j < particles.length; j++) { let dx = particles[i].x - particles[j].x; let dy = particles[i].y - particles[j].y; let d = Math.sqrt(dx * dx + dy * dy); if (d < 120) { ctx.beginPath(); ctx.strokeStyle = particles[i].color; ctx.globalAlpha = 0.2 * (1 - d/120); ctx.lineWidth = 1; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); ctx.globalAlpha = 1; } } } }
-window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
-resizeCanvas(); initParticles(); animate();
-const header = document.getElementById('navbar');
-window.addEventListener('scroll', () => { if (window.scrollY > 50) header.classList.add('scrolled'); else header.classList.remove('scrolled'); });
-</script></body></html>)";
+</div>
+</div>
+<div class="home-footer">Business Trip Management System</div>
+</div>
+<script>lucide.createIcons();</script>
+</body></html>)";
         res.set_content(html, "text/html");
     });
 
@@ -182,7 +159,7 @@ window.addEventListener('scroll', () => { if (window.scrollY > 50) header.classL
 }
 
 int main() {
-    if (!db.connect("localhost", "root", "123456", "business_trip_system", 3306)) {
+    if (!db.connect("localhost", "root", "qwe123", "business_trip_system", 3306)) {
         std::cerr << "Database connection failed: " << db.getLastError() << std::endl;
         return 1;
     }

@@ -2,12 +2,13 @@ CREATE DATABASE IF NOT EXISTS business_trip_system DEFAULT CHARACTER SET utf8mb4
 
 USE business_trip_system;
 
+SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS trip_notification;
 DROP TABLE IF EXISTS business_trip;
 DROP TABLE IF EXISTS trip_application;
-ALTER TABLE department DROP FOREIGN KEY IF EXISTS fk_dept_manager;
-DROP TABLE IF EXISTS employee;
 DROP TABLE IF EXISTS department;
+DROP TABLE IF EXISTS employee;
+SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE department (
     dept_id VARCHAR(20) PRIMARY KEY COMMENT '部门编号',
