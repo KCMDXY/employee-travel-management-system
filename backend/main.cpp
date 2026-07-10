@@ -5,6 +5,11 @@
 #include <sstream>
 #include <iomanip>
 
+// ============================================================
+// 工具函数
+// ============================================================
+
+// 读取文件内容为字符串（用于加载 CSS 样式文件）
 std::string read_file(const std::string& path) {
     std::ifstream file(path);
     if (!file) return "";
@@ -13,6 +18,7 @@ std::string read_file(const std::string& path) {
     return buffer.str();
 }
 
+// URL 编码解码：将 %XX 还原为对应字符，+ 还原为空格
 std::string url_decode(const std::string& str) {
     std::string result;
     for (size_t i = 0; i < str.size(); i++) {
@@ -31,6 +37,7 @@ std::string url_decode(const std::string& str) {
     return result;
 }
 
+// 解析 URL 编码的表单数据（key1=value1&key2=value2 → map）
 std::map<std::string, std::string> parse_form_data(const std::string& data) {
     std::map<std::string, std::string> params;
     size_t pos = 0;
@@ -48,6 +55,8 @@ std::map<std::string, std::string> parse_form_data(const std::string& data) {
     return params;
 }
 
+// 公共页脚：关闭页面内容容器 + 初始化 Lucide 图标渲染
+// 每个页面渲染后都必须调用 lucide.createIcons() 将 data-lucide 属性替换为 SVG
 std::string get_footer() {
     return R"(</div></div></div>
 <script>lucide.createIcons();</script>
@@ -55,6 +64,9 @@ std::string get_footer() {
 }
 
 void setup_routes(httplib::Server& server) {
+    // ==================== 首页路由（/） ====================
+    // 系统入口页：提供"员工端"和"管理员端"两个入口卡片
+    // 包含粒子特效背景、动画图标、统计信息展示
     server.Get("/", [](const httplib::Request& req, httplib::Response& res) {
         std::string html = R"html(<!DOCTYPE html><html lang="zh-CN"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -260,16 +272,21 @@ void setup_routes(httplib::Server& server) {
         res.set_content(html, "text/html");
     });
 
-    server.Get("/employee", handle_employee_index);
-    server.Get("/employee/profile", handle_employee_profile);
-    server.Post("/employee/update_profile", handle_employee_update_profile);
-    server.Get("/employee/notifications", handle_employee_notifications);
-    server.Get("/employee/apply", handle_employee_apply);
-    server.Post("/employee/submit_apply", handle_employee_submit_apply);
-    server.Get("/employee/task_confirm", handle_employee_task_confirm);
-    server.Post("/employee/confirm_task", handle_employee_confirm_task);
-    server.Post("/employee/complete_task", handle_employee_complete_task);
+    // ==================== 员工端路由注册 ====================
+    // 所有 /employee/* 路由由 employee_handler.cpp 中对应的函数处理
+    server.Get("/employee", handle_employee_index);                     // 工作台首页
+    server.Get("/employee/profile", handle_employee_profile);           // 个人信息查询
+    server.Post("/employee/update_profile", handle_employee_update_profile); // 修改联系方式
+    server.Get("/employee/notifications", handle_employee_notifications);     // 出差通知查询
+    server.Get("/employee/apply", handle_employee_apply);               // 出差申请表
+    server.Post("/employee/submit_apply", handle_employee_submit_apply);     // 提交申请
+    server.Get("/employee/task_confirm", handle_employee_task_confirm);       // 任务确认页
+    server.Post("/employee/confirm_task", handle_employee_confirm_task);       // 确认任务
+    server.Post("/employee/complete_task", handle_employee_complete_task);     // 完成任务
 
+    // ==================== 管理端路由注册 ====================
+    // 所有 /admin/* 路由由 admin_handler.cpp 中对应的函数处理
+    // （以下为管理员权限的 CRUD 操作，员工不涉及）
     server.Get("/admin", handle_admin_index);
     server.Get("/admin/employee", handle_admin_employee);
     server.Get("/admin/add_employee", handle_admin_add_employee);
@@ -295,6 +312,8 @@ void setup_routes(httplib::Server& server) {
     server.Get("/admin/query", handle_admin_query);
     server.Get("/admin/statistics", handle_admin_statistics);
 
+    // ==================== 静态资源路由 ====================
+    // 读取并返回前端 CSS 样式文件（位于 ../frontend/css/style.css）
     server.Get("/css/style.css", [](const httplib::Request& req, httplib::Response& res) {
         std::string css = read_file("../frontend/css/style.css");
         res.set_content(css, "text/css");
@@ -302,6 +321,10 @@ void setup_routes(httplib::Server& server) {
 }
 
 int main() {
+    // ==================== 数据库连接配置 ====================
+    // 连接参数：主机(localhost) / 用户名(root) / 密码(qwe123)
+    // 数据库(business_trip_system) / 端口(3306)
+    // 如需修改密码，请编辑此处参数
     if (!db.connect("localhost", "root", "qwe123", "business_trip_system", 3306)) {
         std::cerr << "Database connection failed: " << db.getLastError() << std::endl;
         return 1;
@@ -311,6 +334,7 @@ int main() {
     
     httplib::Server server;
     setup_routes(server);
+    // 启动 HTTP 服务器，监听 0.0.0.0:8080（局域网内均可访问）
     server.start("0.0.0.0", 8080);
     
     return 0;

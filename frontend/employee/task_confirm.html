@@ -1,3 +1,14 @@
+<!--
+  ==============================================================
+  出差任务确认页（简易版）
+  功能：输入工号查询本人的出差任务，并可执行确认/完成操作
+  状态机：待确认 → 进行中 → 已完成
+  查询：GET /employee/task_confirm?emp_id=xxx
+  确认：POST /employee/confirm_task
+  完成：POST /employee/complete_task
+  （参见 employee_handler.cpp 的 handle_employee_task_confirm）
+  ==============================================================
+-->
 <!DOCTYPE html>
 <html>
 <head>
