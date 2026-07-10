@@ -11,8 +11,8 @@ std::string get_admin_header() {
 <div class="app-layout">
 <aside class="sidebar">
 <div class="sidebar-logo">TRIP MANAGER</div>
-<nav class="sidebar-nav">
 <div class="sidebar-section">管理导航</div>
+<div class="sidebar-nav">
 <a href="/admin" class="sidebar-link active"><i data-lucide="layout-dashboard"></i><span>控制台</span></a>
 <a href="/admin/employee" class="sidebar-link"><i data-lucide="users"></i><span>员工管理</span></a>
 <a href="/admin/department" class="sidebar-link"><i data-lucide="building"></i><span>部门管理</span></a>
@@ -24,7 +24,7 @@ std::string get_admin_header() {
 <div class="sidebar-section" style="margin-top: 16px;">导航</div>
 <a href="/" class="sidebar-link"><i data-lucide="home"></i><span>返回首页</span></a>
 <a href="/employee" class="sidebar-link"><i data-lucide="user"></i><span>员工端</span></a>
-</nav>
+</div>
 </aside>
 <div class="main-content">
 <header class="topbar">
@@ -55,30 +55,30 @@ void handle_admin_index(const httplib::Request& req, httplib::Response& res) {
 <p>员工管理 · 部门管理 · 申请审批 · 任务管理 · 数据导入 · 统计分析</p>
 </div>
 <div class="stats-row fade-up d1">
-<div class="stat-item"><div class="stat-icon blue"><i data-lucide="grid"></i></div><div class="stat-content"><div class="num">7</div><div class="lbl">管理模块</div></div></div>
+<div class="stat-item"><div class="stat-icon blue"><i data-lucide="grid"></i></div><div class="stat-content"><div class="num">8</div><div class="lbl">管理模块</div></div></div>
 <div class="stat-item"><div class="stat-icon green"><i data-lucide="building"></i></div><div class="stat-content"><div class="num">)" + depts + R"(</div><div class="lbl">部门数量</div></div></div>
 <div class="stat-item"><div class="stat-icon orange"><i data-lucide="users"></i></div><div class="stat-content"><div class="num">)" + emps + R"(</div><div class="lbl">员工数量</div></div></div>
 <div class="stat-item"><div class="stat-icon red"><i data-lucide="clock"></i></div><div class="stat-content"><div class="num">)" + pend + R"(</div><div class="lbl">待审批</div></div></div>
 </div>
 <div class="card fade-up d2">
 <div class="card-header"><h3><i data-lucide="grid"></i>功能模块</h3></div>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">)";
+<div class="quick-grid">)";
     
     struct module { std::string icon, label, link, color; };
     std::vector<module> mods = {
-        {"users","员工管理","/admin/employee","#1677ff"},
-        {"building","部门管理","/admin/department","#52c41a"},
-        {"file-check","申请审批","/admin/application","#fa8c16"},
-        {"plane","任务管理","/admin/trip","#597ef7"},
-        {"upload","批量导入","/admin/import","#7b61ff"},
-        {"search","高级查询","/admin/query","#1677ff"},
-        {"bar-chart-2","统计分析","/admin/statistics","#52c41a"},
-        {"settings","系统设置","#","#9ca3af"},
+        {"users","员工管理","/admin/employee","#3b82f6"},
+        {"building","部门管理","/admin/department","#22c55e"},
+        {"file-check","申请审批","/admin/application","#f59e0b"},
+        {"plane","任务管理","/admin/trip","#7b61ff"},
+        {"upload","批量导入","/admin/import","#ec4899"},
+        {"search","高级查询","/admin/query","#06b6d4"},
+        {"bar-chart-2","统计分析","/admin/statistics","#22c55e"},
+        {"settings","系统设置","#","#94a3b8"},
     };
     for (auto& m : mods) {
-        html += R"(<a href=")" + m.link + R"(" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #1f2937; transition: all 0.2s;" onmouseover="this.style.borderColor='#1677ff'; this.style.boxShadow='0 2px 8px rgba(22,119,255,0.1)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
-<div style="width: 40px; height: 40px; border-radius: 8px; background: )" + m.color + R"(20; display: flex; align-items: center; justify-content: center;"><i data-lucide=")" + m.icon + R"(" style="width: 20px; height: 20px; color: )" + m.color + R"(;"></i></div>
-<span style="font-size: 12px; font-weight: 500;">)" + m.label + R"(</span>
+        html += R"(<a href=")" + m.link + R"(" class="quick-item">
+<div class="quick-icon" style="background: linear-gradient(135deg, )" + m.color + R"(18, )" + m.color + R"(08);"><i data-lucide=")" + m.icon + R"(" style="width: 20px; height: 20px; color: )" + m.color + R"(;"></i></div>
+<span>)" + m.label + R"(</span>
 </a>)";
     }
     
@@ -117,7 +117,7 @@ void handle_admin_add_employee(const httplib::Request& req, httplib::Response& r
     
     std::string html = get_admin_header();
     html += R"(<div class="page-header fade-up"><h1>添加员工</h1></div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;" class="fade-up d1">
+<div class="split-row fade-up d1">
 <div class="form-section" style="margin: 0;">
 <h3>员工信息</h3>
 <form method="post" action="/admin/save_employee">
@@ -193,7 +193,7 @@ void handle_admin_edit_employee(const httplib::Request& req, httplib::Response& 
 <div class="profile-avatar">)" + emp["emp_name"].substr(0, 1) + R"(</div>
 <div><h2 style="font-size: 16px;">)" + emp["emp_name"] + R"(</h2><div style="font-size: 13px; color: #6b7280;">)" + emp["emp_position"] + R"( · )" + (emp["dept_name"].empty()?emp["dept_id"]:emp["dept_name"]) + R"( · 出差 )" + trips + R"( 次</div></div>
 </div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;" class="fade-up d2">
+<div class="split-row fade-up d2">
 <div class="form-section" style="margin: 0;">
 <h3>编辑信息</h3>
 <form method="post" action="/admin/update_employee">
@@ -430,7 +430,7 @@ void handle_admin_add_trip(const httplib::Request& req, httplib::Response& res) 
     auto empList = db.queryResult("SELECT emp_id, emp_name FROM employee");
     std::string html = get_admin_header();
     html += R"(<div class="page-header fade-up"><h1>添加任务</h1></div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;" class="fade-up d1">
+<div class="split-row fade-up d1">
 <div class="form-section" style="margin: 0;"><h3>任务信息</h3>
 <form method="post" action="/admin/save_trip">
 <div class="form-row">
@@ -514,10 +514,10 @@ void handle_admin_update_trip(const httplib::Request& req, httplib::Response& re
 void handle_admin_import(const httplib::Request& req, httplib::Response& res) {
     std::string html = get_admin_header();
     html += R"(<div class="page-header fade-up"><h1>批量导入</h1><p>粘贴CSV格式数据批量导入员工</p></div>
-<div class="form-section fade-up d1" style="max-width: 700px;"><h3>CSV数据导入</h3>
+<div class="form-section fade-up d1" style="max-width: 740px;"><h3>CSV数据导入</h3>
 <form method="post" action="/admin/import">
 <div class="form-group"><label>CSV数据</label><textarea name="csv_data" rows="8" placeholder="每行一条记录，格式：&#10;工号,姓名,性别,部门编号,职位,身份证号,薪资账号,公务卡号,联系电话,邮箱&#10;&#10;示例：&#10;E006,赵八,男,D001,测试工程师,123456789012345678,6222021234567890123,6222021234567890124,13800138006,zhaoba@company.com"></textarea></div>
-<div style="background: #fff7e6; border: 1px solid #ffd591; border-radius: 6px; padding: 12px; margin-bottom: 12px; font-size: 12px; color: #ad6800;">
+<div class="import-hint">
 格式：<strong>工号,姓名,性别,部门编号,职位,身份证号,薪资账号,公务卡号,联系电话,邮箱</strong><br>
 部门编号必须存在（D001技术部, D002市场部, D003人事部），重复工号自动更新
 </div>
@@ -609,14 +609,14 @@ void handle_admin_statistics(const httplib::Request& req, httplib::Response& res
     auto empStats = db.queryResult("SELECT dept_id, COUNT(*) as c FROM employee GROUP BY dept_id");
     html += R"(<div class="chart-section fade-up d1"><h3><i data-lucide="users"></i>各部门员工数量</h3>)";
     for (auto& row : empStats)
-        html += R"(<div class="bar-row"><div class="bar-label">)" + row["dept_id"] + R"(</div><div class="bar-track"><div class="bar-fill" style="width: )" + std::to_string(std::stoi(row["c"])*20) + R"(%; background: #1677ff;"></div></div><div class="bar-value">)" + row["c"] + R"(人</div></div>)";
+        html += R"(<div class="bar-row"><div class="bar-label">)" + row["dept_id"] + R"(</div><div class="bar-track"><div class="bar-fill" style="width: )" + std::to_string(std::stoi(row["c"])*20) + R"(%;"></div></div><div class="bar-value">)" + row["c"] + R"(人</div></div>)";
     html += R"(</div>)";
     
     auto tripStats = db.queryResult("SELECT emp_id, COUNT(*) as c FROM business_trip GROUP BY emp_id ORDER BY c DESC LIMIT 10");
     html += R"(<div class="chart-section fade-up d2"><h3><i data-lucide="bar-chart-2"></i>员工出差次数</h3>)";
     int mx = 1; for (auto& row : tripStats) { int c = std::stoi(row["c"]); if (c > mx) mx = c; }
     for (auto& row : tripStats)
-        html += R"(<div class="bar-row"><div class="bar-label">)" + row["emp_id"] + R"(</div><div class="bar-track"><div class="bar-fill" style="width: )" + std::to_string((std::stoi(row["c"])*100)/mx) + R"(%; background: #fa8c16;"></div></div><div class="bar-value">)" + row["c"] + R"(次</div></div>)";
+        html += R"(<div class="bar-row"><div class="bar-label">)" + row["emp_id"] + R"(</div><div class="bar-track"><div class="bar-fill" style="width: )" + std::to_string((std::stoi(row["c"])*100)/mx) + R"(%;"></div></div><div class="bar-value">)" + row["c"] + R"(次</div></div>)";
     html += R"(</div>)";
     
     auto statusStats = db.queryResult("SELECT trip_status, COUNT(*) as c FROM business_trip GROUP BY trip_status");
@@ -632,25 +632,25 @@ void handle_admin_statistics(const httplib::Request& req, httplib::Response& res
         cs += clrs[ci%3] + " " + std::to_string(angle) + "deg " + std::to_string(na) + "deg";
         angle = na; ci++;
     }
-    html += std::string(R"pie(<div style="width: 160px; height: 160px; border-radius: 50%; background: conic-gradient()pie") + cs + R"pie(; display: flex; align-items: center; justify-content: center; flex-shrink: 0;\">)pie"
-+ R"pie(<div style="width: 55px; height: 55px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;"><div style="font-weight: 700; font-size: 18px;">)pie" + std::to_string(total) + R"pie(</div><div style="font-size: 10px; color: #9ca3af;">总计</div></div>)pie"
+    html += std::string(R"pie(<div style="width: 160px; height: 160px; border-radius: 50%; background: conic-gradient()pie") + cs + R"pie(; flex-shrink: 0; display: flex; align-items: center; justify-content: center;\">)pie"
++ R"pie(<div style="width: 56px; height: 56px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06);"><div style="font-weight: 800; font-size: 18px; color: #1e293b;">)pie" + std::to_string(total) + R"pie(</div><div style="font-size: 10px; color: #94a3b8; font-weight: 600;">总计</div></div>)pie"
 + R"pie(</div>)pie"
-+ R"pie(<div style="display: flex; flex-direction: column; gap: 8px;">)pie";
++ R"pie(<div class="pie-legend">)pie";
     ci = 0;
     for (auto& row : statusStats) {
         int pct = total > 0 ? (std::stoi(row["c"]) * 100) / total : 0;
-        html += R"(<div style="display: flex; align-items: center; gap: 8px;"><div style="width: 10px; height: 10px; border-radius: 2px; background: )" + clrs[ci%3] + R"(;"></div><span style="font-size: 13px;">)" + row["trip_status"] + R"(</span><span style="font-weight: 600; font-size: 13px;">)" + std::to_string(pct) + R"(%</span></div>)";
+        html += R"(<div class="legend-item"><div class="legend-dot" style="background: )" + clrs[ci%3] + R"(;"></div><span class="legend-label">)" + row["trip_status"] + R"(</span><span class="legend-value">)" + std::to_string(pct) + R"(%</span></div>)";
         ci++;
     }
     html += R"(</div></div></div>)";
     
     auto monthStats = db.queryResult("SELECT DATE_FORMAT(trip_start_time, '%Y-%m') as m, COUNT(*) as c FROM business_trip GROUP BY DATE_FORMAT(trip_start_time, '%Y-%m') ORDER BY m LIMIT 12");
     html += R"(<div class="chart-section fade-up d3"><h3><i data-lucide="trending-up"></i>月度趋势</h3>
-<div style="display: flex; align-items: flex-end; justify-content: space-around; height: 150px; gap: 6px;">)";
+<div class="month-chart">)";
     int mmx = 1; for (auto& row : monthStats) { int c = std::stoi(row["c"]); if (c > mmx) mmx = c; }
     for (auto& row : monthStats) {
         int h = mmx > 0 ? (std::stoi(row["c"]) * 100) / mmx : 0;
-        html += R"(<div style="flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; gap: 4px;"><div style="width: 100%; max-width: 30px; flex: 1; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, rgba(22,119,255,0.3), #1677ff); height: )" + std::to_string(h) + R"(%; position: relative;"><div style="position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600;">)" + row["c"] + R"(</div></div><div style="font-size: 10px; color: #9ca3af; writing-mode: vertical-lr;">)" + row["m"] + R"(</div></div>)";
+        html += R"(<div class="month-col"><div class="month-bar-wrap"><div class="month-bar" style="height: )" + std::to_string(std::max(h, 5)) + R"(%;"><div class="month-bar-val">)" + row["c"] + R"(</div></div></div><div class="month-bar-label">)" + row["m"] + R"(</div></div>)";
     }
     html += R"(</div></div>)";
     

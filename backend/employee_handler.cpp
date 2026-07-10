@@ -11,8 +11,8 @@ std::string get_employee_header() {
 <div class="app-layout">
 <aside class="sidebar">
 <div class="sidebar-logo">TRIP MANAGER</div>
-<nav class="sidebar-nav">
 <div class="sidebar-section">员工导航</div>
+<div class="sidebar-nav">
 <a href="/employee" class="sidebar-link active"><i data-lucide="layout-dashboard"></i><span>工作台</span></a>
 <a href="/employee/profile" class="sidebar-link"><i data-lucide="id-card"></i><span>个人信息</span></a>
 <a href="/employee/notifications" class="sidebar-link"><i data-lucide="bell"></i><span>出差通知</span></a>
@@ -21,7 +21,7 @@ std::string get_employee_header() {
 <div class="sidebar-section" style="margin-top: 16px;">导航</div>
 <a href="/" class="sidebar-link"><i data-lucide="home"></i><span>返回首页</span></a>
 <a href="/admin" class="sidebar-link"><i data-lucide="settings"></i><span>管理端</span></a>
-</nav>
+</div>
 </aside>
 <div class="main-content">
 <header class="topbar">
@@ -59,40 +59,40 @@ void handle_employee_index(const httplib::Request& req, httplib::Response& res) 
 </div>
 <div class="card fade-up d2">
 <div class="card-header"><h3><i data-lucide="zap"></i>快速操作</h3></div>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
-<a href="/employee/profile" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #1f2937; transition: all 0.2s;" onmouseover="this.style.borderColor='#1677ff'; this.style.boxShadow='0 2px 8px rgba(22,119,255,0.1)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
-<div style="width: 44px; height: 44px; border-radius: 10px; background: #e6f4ff; display: flex; align-items: center; justify-content: center;"><i data-lucide="user-circle" style="width: 22px; height: 22px; color: #1677ff;"></i></div>
-<span style="font-size: 13px; font-weight: 500;">个人信息</span>
+<div class="quick-grid">
+<a href="/employee/profile" class="quick-item">
+<div class="quick-icon" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe);"><i data-lucide="user-circle" style="width: 22px; height: 22px; color: #3b82f6;"></i></div>
+<span>个人信息</span>
 </a>
-<a href="/employee/notifications" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #1f2937; transition: all 0.2s;" onmouseover="this.style.borderColor='#1677ff'; this.style.boxShadow='0 2px 8px rgba(22,119,255,0.1)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
-<div style="width: 44px; height: 44px; border-radius: 10px; background: #f6ffed; display: flex; align-items: center; justify-content: center;"><i data-lucide="bell" style="width: 22px; height: 22px; color: #52c41a;"></i></div>
-<span style="font-size: 13px; font-weight: 500;">出差通知</span>
+<a href="/employee/notifications" class="quick-item">
+<div class="quick-icon" style="background: linear-gradient(135deg, #dcfce7, #bbf7d0);"><i data-lucide="bell" style="width: 22px; height: 22px; color: #22c55e;"></i></div>
+<span>出差通知</span>
 </a>
-<a href="/employee/apply" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #1f2937; transition: all 0.2s;" onmouseover="this.style.borderColor='#1677ff'; this.style.boxShadow='0 2px 8px rgba(22,119,255,0.1)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
-<div style="width: 44px; height: 44px; border-radius: 10px; background: #fff7e6; display: flex; align-items: center; justify-content: center;"><i data-lucide="send" style="width: 22px; height: 22px; color: #fa8c16;"></i></div>
-<span style="font-size: 13px; font-weight: 500;">出差申请</span>
+<a href="/employee/apply" class="quick-item">
+<div class="quick-icon" style="background: linear-gradient(135deg, #fef3c7, #fde68a);"><i data-lucide="send" style="width: 22px; height: 22px; color: #f59e0b;"></i></div>
+<span>出差申请</span>
 </a>
-<a href="/employee/task_confirm" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #1f2937; transition: all 0.2s;" onmouseover="this.style.borderColor='#1677ff'; this.style.boxShadow='0 2px 8px rgba(22,119,255,0.1)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
-<div style="width: 44px; height: 44px; border-radius: 10px; background: #f0f5ff; display: flex; align-items: center; justify-content: center;"><i data-lucide="check-square" style="width: 22px; height: 22px; color: #597ef7;"></i></div>
-<span style="font-size: 13px; font-weight: 500;">任务确认</span>
+<a href="/employee/task_confirm" class="quick-item">
+<div class="quick-icon" style="background: linear-gradient(135deg, #ede9fe, #c4b5fd);"><i data-lucide="check-square" style="width: 22px; height: 22px; color: #7b61ff;"></i></div>
+<span>任务确认</span>
 </a>
 </div>
 </div>
 <div class="card fade-up d3">
 <div class="card-header"><h3><i data-lucide="bar-chart-2"></i>系统数据概览</h3></div>
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
-<div style="padding: 14px; background: #f9fafb; border-radius: 6px; text-align: center;">
-<div style="font-size: 22px; font-weight: 700; color: #1677ff;">)" + trips + R"(</div>
-<div style="font-size: 12px; color: #6b7280;">出差任务总数</div>
-</div>
-<div style="padding: 14px; background: #f9fafb; border-radius: 6px; text-align: center;">
-<div style="font-size: 22px; font-weight: 700; color: #52c41a;">)" + emps + R"(</div>
-<div style="font-size: 12px; color: #6b7280;">在职员工</div>
-</div>
-<div style="padding: 14px; background: #f9fafb; border-radius: 6px; text-align: center;">
-<div style="font-size: 22px; font-weight: 700; color: #fa8c16;">24/7</div>
-<div style="font-size: 12px; color: #6b7280;">系统运行</div>
-</div>
+<div class="overview-grid">
+<a href="/employee/task_confirm" class="overview-item">
+<div class="overview-num" style="color: #3b82f6;">)" + trips + R"(</div>
+<div class="overview-label">出差任务总数</div>
+</a>
+<a href="/employee/notifications" class="overview-item">
+<div class="overview-num" style="color: #22c55e;">)" + emps + R"(</div>
+<div class="overview-label">在职员工</div>
+</a>
+<a href="/employee/apply" class="overview-item">
+<div class="overview-num" style="color: #f59e0b;">)" + pend + R"(</div>
+<div class="overview-label">待审批申请</div>
+</a>
 </div>
 </div>
 )";
@@ -175,8 +175,8 @@ void handle_employee_profile(const httplib::Request& req, httplib::Response& res
 <div class="info-item"><label>公务卡号</label><span class="mono">)" + emp["emp_business_card"] + R"(</span></div>
 </div>
 </div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;" class="fade-up d3">
-<div class="form-section">
+<div class="split-row fade-up d3">
+<div class="form-section" style="margin: 0;">
 <h3>编辑联系方式</h3>
 <form method="post" action="/employee/update_profile">
 <input type="hidden" name="emp_id" value=")" + empId + R"(">
@@ -288,7 +288,7 @@ void handle_employee_apply(const httplib::Request& req, httplib::Response& res) 
     std::string html = get_employee_header();
     html += R"(
 <div class="page-header fade-up"><h1>出差申请</h1><p>提交出差申请，等待管理员审批</p></div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;" class="fade-up d1">
+<div class="split-row fade-up d1">
 <div class="form-section" style="margin: 0;">
 <h3>出差申请表</h3>
 <form method="post" action="/employee/submit_apply">
@@ -307,20 +307,20 @@ void handle_employee_apply(const httplib::Request& req, httplib::Response& res) 
 </div>
 </form>
 </div>
-<div style="display: flex; flex-direction: column; gap: 16px;">
-<div class="card" style="margin: 0;">
+<div class="split-right">
+<div class="card">
 <div class="card-header"><h3><i data-lucide="bar-chart-2"></i>申请概况</h3></div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-<div style="padding: 14px; background: #f9fafb; border-radius: 6px; text-align: center;"><div style="font-size: 20px; font-weight: 700; color: #1677ff;">)" + tc + R"(</div><div style="font-size: 12px; color: #6b7280;">总申请数</div></div>
-<div style="padding: 14px; background: #f9fafb; border-radius: 6px; text-align: center;"><div style="font-size: 20px; font-weight: 700; color: #fa8c16;">)" + pc + R"(</div><div style="font-size: 12px; color: #6b7280;">待审批</div></div>
+<div style="padding: 14px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border-radius: 8px; text-align: center;"><div style="font-size: 22px; font-weight: 800; color: #3b82f6;">)" + tc + R"(</div><div style="font-size: 12px; color: #64748b; margin-top: 2px;">总申请数</div></div>
+<div style="padding: 14px; background: linear-gradient(135deg, #fffbeb, #fef3c7); border-radius: 8px; text-align: center;"><div style="font-size: 22px; font-weight: 800; color: #f59e0b;">)" + pc + R"(</div><div style="font-size: 12px; color: #64748b; margin-top: 2px;">待审批</div></div>
 </div>
 </div>
-<div class="card" style="margin: 0;">
-<div class="card-header"><h3><i data-lucide="info"></i>提示</h3></div>
-<div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #6b7280;">
-<div style="display: flex; align-items: center; gap: 8px;"><span class="tag tag-warning">待审批</span> 等待处理</div>
-<div style="display: flex; align-items: center; gap: 8px;"><span class="tag tag-success">已批准</span> 生成任务</div>
-<div style="display: flex; align-items: center; gap: 8px;"><span class="tag tag-danger">已驳回</span> 可重提</div>
+<div class="card">
+<div class="card-header"><h3><i data-lucide="info"></i>申请状态说明</h3></div>
+<div class="activity-list">
+<div class="activity-item" style="border-left-color: #f59e0b;"><div class="content"><div class="title">待审批</div><div class="time">申请已提交，等待管理员审核</div></div><span class="tag tag-warning">等待中</span></div>
+<div class="activity-item" style="border-left-color: #22c55e;"><div class="content"><div class="title">已批准</div><div class="time">审批通过，自动生成出差任务</div></div><span class="tag tag-success">通过</span></div>
+<div class="activity-item" style="border-left-color: #ef4444;"><div class="content"><div class="title">已驳回</div><div class="time">审批未通过，可修改后重新提交</div></div><span class="tag tag-danger">驳回</span></div>
 </div>
 </div>
 </div>
@@ -359,26 +359,24 @@ void handle_employee_task_confirm(const httplib::Request& req, httplib::Response
         std::string html = get_employee_header();
         html += R"(
 <div class="page-header fade-up"><h1>出差任务确认</h1><p>查看和管理自己的出差任务</p></div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;" class="fade-up d1">
+<div class="split-row fade-up d1">
 <div class="card" style="margin: 0;">
 <div class="card-header"><h3><i data-lucide="search"></i>查询任务</h3></div>
-<div style="padding: 0;">
 <div class="form-group"><label>工号</label><input type="text" name="emp_id" form="tf" required placeholder="例如 E001"></div>
 <form id="tf" method="get" action="/employee/task_confirm" style="margin-top: 8px;">
 <button type="submit" class="btn btn-primary"><i data-lucide="search"></i> 查询</button>
 </form>
 </div>
-</div>
 <div class="card" style="margin: 0;">
 <div class="card-header"><h3><i data-lucide="bar-chart-2"></i>平台任务概览</h3></div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-<div style="padding: 14px; background: #f9fafb; border-radius: 6px; text-align: center;"><div style="font-size: 20px; font-weight: 700; color: #1677ff;">)" + ac + R"(</div><div style="font-size: 12px; color: #6b7280;">总任务</div></div>
-<div style="padding: 14px; background: #f9fafb; border-radius: 6px; text-align: center;"><div style="font-size: 20px; font-weight: 700; color: #fa8c16;">)" + pc + R"(</div><div style="font-size: 12px; color: #6b7280;">待确认</div></div>
+<div style="padding: 16px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border-radius: 8px; text-align: center;"><div style="font-size: 22px; font-weight: 800; color: #3b82f6;">)" + ac + R"(</div><div style="font-size: 12px; color: #64748b; margin-top: 2px;">总任务</div></div>
+<div style="padding: 16px; background: linear-gradient(135deg, #fffbeb, #fef3c7); border-radius: 8px; text-align: center;"><div style="font-size: 22px; font-weight: 800; color: #f59e0b;">)" + pc + R"(</div><div style="font-size: 12px; color: #64748b; margin-top: 2px;">待确认</div></div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 13px; color: #6b7280;">
-<div style="display: flex; align-items: center; gap: 6px;"><span class="tag tag-warning">待确认</span> 需确认</div>
-<div style="display: flex; align-items: center; gap: 6px;"><span class="tag tag-info">进行中</span> 执行中</div>
-<div style="display: flex; align-items: center; gap: 6px;"><span class="tag tag-success">已完成</span> 结束</div>
+<div class="activity-list" style="margin-top: 14px;">
+<div class="activity-item" style="border-left-color: #f59e0b;"><div class="content"><div class="title">待确认</div></div><span class="tag tag-warning">需确认</span></div>
+<div class="activity-item" style="border-left-color: #3b82f6;"><div class="content"><div class="title">进行中</div></div><span class="tag tag-info">执行中</span></div>
+<div class="activity-item" style="border-left-color: #22c55e;"><div class="content"><div class="title">已完成</div></div><span class="tag tag-success">已结束</span></div>
 </div>
 </div>
 </div>
