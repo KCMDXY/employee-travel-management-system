@@ -12,7 +12,7 @@ std::string Layout::employeeHeader() {
 <div class="sidebar-logo">TRIP MANAGER</div>
 <div class="sidebar-section">员工导航</div>
 <div class="sidebar-nav">
-<a href="/employee" class="sidebar-link active"><i data-lucide="layout-dashboard"></i><span>工作台</span></a>
+<a href="/employee" class="sidebar-link"><i data-lucide="layout-dashboard"></i><span>工作台</span></a>
 <a href="/employee/profile" class="sidebar-link"><i data-lucide="id-card"></i><span>个人信息</span></a>
 <a href="/employee/notifications" class="sidebar-link"><i data-lucide="bell"></i><span>出差通知</span></a>
 <a href="/employee/apply" class="sidebar-link"><i data-lucide="file-text"></i><span>出差申请</span></a>
@@ -46,7 +46,7 @@ std::string Layout::adminHeader() {
 <div class="sidebar-logo">TRIP MANAGER</div>
 <div class="sidebar-section">管理导航</div>
 <div class="sidebar-nav">
-<a href="/admin" class="sidebar-link active"><i data-lucide="layout-dashboard"></i><span>控制台</span></a>
+<a href="/admin" class="sidebar-link"><i data-lucide="layout-dashboard"></i><span>控制台</span></a>
 <a href="/admin/employee" class="sidebar-link"><i data-lucide="users"></i><span>员工管理</span></a>
 <a href="/admin/department" class="sidebar-link"><i data-lucide="building"></i><span>部门管理</span></a>
 <a href="/admin/application" class="sidebar-link"><i data-lucide="file-check"></i><span>申请审批</span></a>
@@ -74,5 +74,8 @@ std::string Layout::adminHeader() {
 std::string Layout::footer() {
     return R"(</div></div></div>
 <script>lucide.createIcons();</script>
+<script>
+(function(){var a=document.querySelectorAll('.sidebar-link'),p=location.pathname,b,l=0;a.forEach(function(e){var h=e.getAttribute('href');if(p===h){if(h.length>l){l=h.length;b=e;}}else if(h!=='/'&&p.startsWith(h+'/')&&h.lastIndexOf('/')>0){if(h.length>l){l=h.length;b=e;}}});if(!b&&p.startsWith('/admin/')){var r=p.substring(7);if(r.startsWith('add_')||r.startsWith('edit_')){var t=r.substring(4);a.forEach(function(e){if(e.getAttribute('href')==='/admin/'+t)b=e;});}}if(b)b.classList.add('active');})();
+</script>
 </body></html>)";
 }
