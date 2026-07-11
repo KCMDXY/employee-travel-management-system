@@ -333,16 +333,142 @@ std::string AdminView::renderError(const std::string& msg, const std::string& li
 
 std::string AdminView::renderImport() {
     std::string html = Layout::adminHeader();
-    html += R"(<div class="page-header fade-up"><h1>批量导入</h1><p>粘贴CSV格式数据批量导入员工</p></div>
-<div class="form-section fade-up d1" style="max-width: 740px;"><h3>CSV数据导入</h3>
-<form method="post" action="/admin/import">
-<div class="form-group"><label>CSV数据</label><textarea name="csv_data" rows="8" placeholder="每行一条记录，格式：&#10;工号,姓名,性别,部门编号,职位,身份证号,薪资账号,公务卡号,联系电话,邮箱&#10;&#10;示例：&#10;E006,赵八,男,D001,测试工程师,123456789012345678,6222021234567890123,6222021234567890124,13800138006,zhaoba@company.com"></textarea></div>
-<div class="import-hint">
-格式：<strong>工号,姓名,性别,部门编号,职位,身份证号,薪资账号,公务卡号,联系电话,邮箱</strong><br>
-部门编号必须存在（D001技术部, D002市场部, D003人事部），重复工号自动更新
+    html += R"html(<div class="page-header fade-up"><h1>批量导入</h1><p>上传 Excel 文件批量导入员工信息</p></div>
+<style>
+.upload-zone { border: 2px dashed #334155; border-radius: 12px; padding: 40px 20px; text-align: center; cursor: pointer; transition: all 0.3s; background: rgba(255,255,255,0.02); }
+.upload-zone:hover, .upload-zone.dragover { border-color: #3b82f6; background: rgba(59,130,246,0.05); }
+.upload-zone svg { width: 40px; height: 40px; color: #64748b; margin-bottom: 12px; }
+.upload-zone p { color: #94a3b8; font-size: 14px; margin: 0; }
+.upload-zone .filename { color: #3b82f6; font-weight: 600; font-size: 15px; margin-top: 8px; display: none; }
+.upload-zone .format-hint { color: #64748b; font-size: 12px; margin-top: 8px; }
+.preview-wrap { display: none; margin-top: 20px; }
+.preview-wrap.show { display: block; }
+.preview-stats { display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+.preview-stat { background: rgba(255,255,255,0.03); border: 1px solid #1e293b; border-radius: 8px; padding: 8px 16px; font-size: 13px; color: #94a3b8; }
+.preview-stat strong { color: #f1f5f9; }
+.preview-table-wrap { max-height: 320px; overflow-y: auto; border: 1px solid #1e293b; border-radius: 8px; }
+.preview-table-wrap table { margin: 0; }
+.preview-table-wrap th { position: sticky; top: 0; background: #1e293b; z-index: 1; }
+</style>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+function handleFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            var wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+            var ws = wb.Sheets[wb.SheetNames[0]];
+            var rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+            if (rows.length < 2) { alert('数据不足，至少需要标题行+1条数据'); return; }
+            var headers = rows[0];
+            var dataRows = rows.slice(1);
+            var csv = '';
+            var preview = '<div class="preview-stats">';
+            preview += '<span class="preview-stat">共 <strong>' + dataRows.length + '</strong> 条员工记录</span>';
+            preview += '<span class="preview-stat">字段 <strong>' + headers.length + '</strong> 列</span>';
+            preview += '</div><div class="preview-table-wrap"><table><thead><tr>';
+            for (var j = 0; j < headers.length; j++) {
+                preview += '<th>' + (headers[j] || '') + '</th>';
+            }
+            preview += '</tr></thead><tbody>';
+            var previewCount = Math.min(dataRows.length, 20);
+            for (var i = 0; i < dataRows.length; i++) {
+                if (i < previewCount) {
+                    preview += '<tr>';
+                    for (var j = 0; j < dataRows[i].length; j++) {
+                        preview += '<td>' + (dataRows[i][j] != null ? dataRows[i][j] : '') + '</td>';
+                    }
+                    for (var j = dataRows[i].length; j < headers.length; j++) {
+                        preview += '<td></td>';
+                    }
+                    preview += '</tr>';
+                }
+                var vals = [];
+                for (var j = 0; j < dataRows[i].length; j++) {
+                    var v = String(dataRows[i][j] != null ? dataRows[i][j] : '');
+                    if (v.indexOf(',') >= 0 || v.indexOf('"') >= 0 || v.indexOf('\n') >= 0) {
+                        v = '"' + v.replace(/"/g, '""') + '"';
+                    }
+                    vals.push(v);
+                }
+                csv += vals.join(',') + '\n';
+            }
+            if (dataRows.length > 20) {
+                preview += '<tr><td colspan="' + headers.length + '" style="text-align:center;color:#64748b;">... 还有 ' + (dataRows.length - 20) + ' 条未显示</td></tr>';
+            }
+            preview += '</tbody></table></div>';
+            document.getElementById('preview').innerHTML = preview;
+            document.getElementById('preview').classList.add('show');
+            document.getElementById('csvData').value = csv;
+            document.getElementById('importBtn').disabled = false;
+            document.querySelector('.filename').textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+            document.querySelector('.filename').style.display = 'block';
+            document.querySelector('.upload-placeholder').style.display = 'none';
+        } catch(err) {
+            alert('解析 Excel 文件失败：' + err.message);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var zone = document.querySelector('.upload-zone');
+    var inp = document.getElementById('fileInput');
+    if (!zone || !inp) return;
+    zone.addEventListener('click', function() { inp.click(); });
+    zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', function() { zone.classList.remove('dragover'); });
+    zone.addEventListener('drop', function(e) {
+        e.preventDefault(); zone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) { inp.files = e.dataTransfer.files; handleFile(inp.files[0]); }
+    });
+    inp.addEventListener('change', function() { if (this.files.length) handleFile(this.files[0]); });
+});
+</script>
+<div class="form-section fade-up d1" style="max-width: 780px;">
+<h3><i data-lucide="file-spreadsheet"></i> Excel 员工数据导入</h3>
+<div class="upload-zone">
+<i data-lucide="upload" class="upload-placeholder"></i>
+<p class="upload-placeholder">点击或拖拽 Excel 文件到此处</p>
+<div class="filename"></div>
+<div class="format-hint">支持 .xlsx / .xls 格式</div>
 </div>
-<button type="submit" class="btn btn-primary"><i data-lucide="upload"></i> 导入数据</button>
-</form></div>)";
+<input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none">
+<input type="hidden" id="csvData">
+<div id="preview" class="preview-wrap"></div>
+<div class="import-hint" style="margin-top: 12px;">
+Excel 列顺序：<strong>工号, 姓名, 性别, 部门编号, 职位, 身份证号, 薪资账号, 公务卡号, 联系电话, 邮箱</strong><br>
+第一行为列标题（名称不限），部门编号必须已存在（D001技术部, D002市场部, D003人事部），重复工号自动更新
+</div>
+<button type="button" class="btn btn-primary" id="importBtn" disabled style="margin-top: 16px;" onclick="doImport()">
+<i data-lucide="upload"></i> 导入数据
+</button>
+</div>
+<script>
+function doImport() {
+    var csv = document.getElementById('csvData').value;
+    if (!csv) { alert('请先选择 Excel 文件'); return; }
+    var btn = document.getElementById('importBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i data-lucide="loader"></i> 导入中...';
+    lucide.createIcons();
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/admin/import', true);
+    xhr.setRequestHeader('Content-Type', 'text/plain; charset=UTF-8');
+    xhr.onload = function() {
+        document.open();
+        document.write(xhr.responseText);
+        document.close();
+    };
+    xhr.onerror = function() {
+        alert('网络请求失败');
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="upload"></i> 导入数据';
+        lucide.createIcons();
+    };
+    xhr.send(csv);
+}
+</script>)html";
     html += Layout::footer();
     return html;
 }

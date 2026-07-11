@@ -119,18 +119,20 @@ void Server::run_server(const std::string& host, int port) {
             }
             
             while (std::getline(iss, line)) {
-                if (line == "\r") break;
+                if (line == "" || line == "\r") break;
                 size_t colonPos = line.find(':');
                 if (colonPos != std::string::npos) {
                     std::string key = line.substr(0, colonPos);
                     std::string value = line.substr(colonPos + 2);
-                    if (value.back() == '\r') value.pop_back();
+                    if (!value.empty() && value.back() == '\r') value.pop_back();
                     req.headers[key] = value;
                 }
             }
             
-            std::getline(iss, line);
-            req.body = line;
+            size_t bodyStart = requestStr.find("\r\n\r\n");
+            if (bodyStart != std::string::npos) {
+                req.body = requestStr.substr(bodyStart + 4);
+            }
             
             std::string routeKey = req.method + " " + req.path;
             if (routes.find(routeKey) != routes.end()) {
@@ -256,13 +258,15 @@ void Server::run_server(const std::string& host, int port) {
                 if (colonPos != std::string::npos) {
                     std::string key = line.substr(0, colonPos);
                     std::string value = line.substr(colonPos + 2);
-                    if (value.back() == '\r') value.pop_back();
+                    if (!value.empty() && value.back() == '\r') value.pop_back();
                     req.headers[key] = value;
                 }
             }
             
-            std::getline(iss, line);
-            req.body = line;
+            size_t bodyStart = requestStr.find("\r\n\r\n");
+            if (bodyStart != std::string::npos) {
+                req.body = requestStr.substr(bodyStart + 4);
+            }
             
             std::string routeKey = req.method + " " + req.path;
             if (routes.find(routeKey) != routes.end()) {

@@ -204,21 +204,36 @@ void AdminController::importPage(const httplib::Request& req, httplib::Response&
 }
 
 void AdminController::importPost(const httplib::Request& req, httplib::Response& res) {
-    auto params = parse_form_data(req.body);
-    std::string content = params["csv_data"];
+    std::string content;
+    auto ct = req.headers.find("Content-Type");
+    if (ct != req.headers.end() && ct->second.find("text/plain") != std::string::npos) {
+        content = req.body;
+    } else {
+        auto params = parse_form_data(req.body);
+        content = params["csv_data"];
+    }
     if (content.empty()) {
         res.set_content(AdminView::renderError("请输入数据", "/admin/import"), "text/html");
         return;
     }
+    // 去除尾部 \r \n
+    while (!content.empty() && (content.back() == '\r' || content.back() == '\n'))
+        content.pop_back();
     int s = 0, f = 0;
     std::stringstream ss(content);
     std::string line;
     while (std::getline(ss, line)) {
         if (line.empty()) continue;
+        // 去除行尾 \r
+        if (line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        
         std::stringstream ls(line);
         std::vector<std::string> fd;
         std::string fl;
         while (std::getline(ls, fl, ',')) {
+            // 去除字段首尾空白和 \r
+            if (!fl.empty() && (fl.back() == '\r' || fl.back() == ' ')) fl.pop_back();
             if (!fl.empty() && fl.front()=='"' && fl.back()=='"')
                 fl = fl.substr(1, fl.size()-2);
             fd.push_back(fl);
@@ -228,10 +243,17 @@ void AdminController::importPost(const httplib::Request& req, httplib::Response&
                         v6=fd.size()>5?fd[5]:"", v7=fd.size()>6?fd[6]:"",
                         v8=fd.size()>7?fd[7]:"", v9=fd.size()>8?fd[8]:"",
                         v10=fd.size()>9?fd[9]:"";
-            if (db.execute("INSERT INTO employee (emp_id, emp_name, emp_gender, dept_id, emp_position, emp_id_card, emp_salary_account, emp_business_card, emp_phone, emp_email) VALUES ('"+v1+"','"+v2+"','"+v3+"','"+v4+"','"+v5+"','"+v6+"','"+v7+"','"+v8+"','"+v9+"','"+v10+"') ON DUPLICATE KEY UPDATE emp_name='"+v2+"', emp_gender='"+v3+"', dept_id='"+v4+"', emp_position='"+v5+"'"))
+            std::string sql = "INSERT INTO employee (emp_id, emp_name, emp_gender, dept_id, emp_position, emp_id_card, emp_salary_account, emp_business_card, emp_phone, emp_email) VALUES ('"+v1+"','"+v2+"','"+v3+"','"+v4+"','"+v5+"','"+v6+"','"+v7+"','"+v8+"','"+v9+"','"+v10+"') ON DUPLICATE KEY UPDATE emp_name='"+v2+"', emp_gender='"+v3+"', dept_id='"+v4+"', emp_position='"+v5+"'";
+            if (db.execute(sql))
                 s++;
-            else f++;
-        } else f++;
+            else {
+                f++;
+                std::cerr << "Import SQL error for " << v1 << ": " << db.getLastError() << std::endl;
+            }
+        } else {
+            f++;
+            std::cerr << "Import field count " << fd.size() << " < 8 for line: " << line.substr(0, 80) << std::endl;
+        }
     }
     res.set_content(AdminView::renderImportResult(s, f), "text/html");
 }
