@@ -1,8 +1,8 @@
-# 员工出差管理系统
+# 员工出差管理系统 v2.0.1
 
 ## 项目概述
 
-员工出差管理系统是一个基于 **C++ 后端** 和 **HTML/CSS/JavaScript 前端** 的 Web 应用程序，用于管理员工出差相关的业务流程。系统分为员工端和管理员端两个子系统，无需登录功能，直接访问对应入口即可使用。
+员工出差管理系统是一个基于 **C++ 后端（MVC架构）** 和 **HTML/CSS/JavaScript 前端** 的 Web 应用程序，用于管理员工出差相关的业务流程。系统分为员工端和管理员端两个子系统，无需登录功能，直接访问对应入口即可使用。
 
 **最新特性**：
 - ✨ 粒子特效动态背景
@@ -21,6 +21,7 @@
 | HTTP服务器 | cpp-httplib | 轻量级HTTP库 |
 | 数据库 | MySQL 8.0+ | 数据存储 |
 | 数据库驱动 | MySQL Connector/C | C API连接库 |
+| 架构模式 | MVC | 模型-视图-控制器 |
 | 前端 | HTML5 | 页面结构 |
 | 样式 | CSS3 | 现代样式、动画、粒子特效 |
 | 图标 | Lucide Icons | 矢量图标库 |
@@ -30,26 +31,51 @@
 ## 项目结构
 
 ```
-员工出差管理系统项目/
-├── backend/                    # C++后端代码
+员工出差管理系统v2.0.1/
+├── backend/                    # C++后端代码（MVC架构）
 │   ├── main.cpp               # 主程序入口、路由注册
 │   ├── database.h/cpp         # 数据库连接封装
 │   ├── httplib.h/cpp          # HTTP服务器库
 │   ├── server.h               # 服务器配置
-│   ├── employee_handler.h/cpp # 员工端业务处理
-│   ├── admin_handler.h/cpp    # 管理员端业务处理
 │   ├── build.bat              # 编译脚本
 │   ├── run.bat                # 运行脚本
 │   ├── server.exe             # 编译后的可执行文件
-│   └── libmysql.dll           # MySQL动态链接库
+│   ├── libmysql.dll           # MySQL动态链接库
+│   ├── libcrypto-3-x64.dll    # OpenSSL加密库
+│   ├── libssl-3-x64.dll       # OpenSSL SSL库
+│   ├── controller/            # 控制器层
+│   │   ├── admin_controller.h/cpp    # 管理员端业务处理
+│   │   └── employee_controller.h/cpp # 员工端业务处理
+│   ├── model/                 # 模型层
+│   │   ├── employee_model.h/cpp      # 员工数据模型
+│   │   └── trip_model.h/cpp          # 出差数据模型
+│   └── view/                  # 视图层
+│       ├── layout.h/cpp              # 页面布局模板
+│       ├── admin_view.h/cpp          # 管理员端页面渲染
+│       └── employee_view.h/cpp       # 员工端页面渲染
 ├── frontend/                  # 前端资源
-│   └── css/                   # 样式文件
-│       └── style.css          # 通用样式（粒子特效、卡片、表单等）
+│   ├── css/                   # 样式文件
+│   │   └── style.css          # 通用样式（粒子特效、卡片、表单等）
+│   ├── admin/                 # 管理员端静态页面
+│   │   ├── index.html         # 管理控制台首页
+│   │   ├── employees.html     # 员工管理页面
+│   │   ├── approvals.html     # 申请审批页面
+│   │   ├── tasks.html         # 任务管理页面
+│   │   ├── query.html         # 高级查询页面
+│   │   └── statistics.html    # 统计分析页面
+│   └── employee/              # 员工端静态页面
+│       ├── index.html         # 员工工作台首页
+│       ├── profile.html       # 个人信息页面
+│       ├── notifications.html # 出差通知页面
+│       ├── apply.html         # 出差申请页面
+│       └── task_confirm.html  # 任务确认页面
 ├── database/                  # 数据库脚本
 │   ├── create_tables.sql      # 创建表结构（5张表）
 │   ├── create_triggers.sql    # 创建触发器（3个）
 │   ├── create_triggers.py     # Python触发器创建脚本
 │   └── init_data.sql          # 初始化测试数据
+├── 启动服务器.bat             # 一键启动脚本（推荐）
+├── 导入员工测试数据.xlsx       # 员工数据导入示例文件
 └── README.md                  # 项目说明文档
 ```
 
@@ -57,7 +83,7 @@
 
 | 软件 | 版本 | 说明 |
 | --- | --- | --- |
-| MySQL Server | 8.0+ | 数据库服务 |
+| MySQL Server | 8.0+ | 数据库服务（安装路径：`C:\Program Files\MySQL\MySQL Server 8.0`） |
 | MinGW-w64 | 8.1.0+ | C++编译器 |
 | MySQL Connector/C | 8.0+ | C API驱动（已包含libmysql.dll） |
 
@@ -68,18 +94,16 @@
 确保MySQL服务已启动。可以通过以下方式检查：
 
 ```powershell
-# 查看MySQL服务状态
 services.msc
-
-# 或使用命令行启动（如果未启动）
-net start mysql
 ```
+
+在服务列表中找到 `MySQL80`，确保其状态为 **正在运行**。
 
 ### 第二步：创建数据库并执行初始化脚本
 
 ```powershell
 # 登录MySQL（密码为123456）
-mysql -u root -p123456
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p123456
 
 # 创建数据库
 CREATE DATABASE business_trip_system DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -88,18 +112,18 @@ CREATE DATABASE business_trip_system DEFAULT CHARACTER SET utf8mb4 COLLATE utf8m
 exit
 
 # 执行表结构创建脚本
-mysql -u root -p123456 business_trip_system < database/create_tables.sql
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p123456 business_trip_system < database/create_tables.sql
 
 # 执行触发器创建脚本
 python database/create_triggers.py
 
 # 执行初始化数据脚本
-mysql -u root -p123456 business_trip_system < database/init_data.sql
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p123456 business_trip_system < database/init_data.sql
 ```
 
 ### 第三步：确认数据库连接配置
 
-数据库连接信息已在 `backend/database.cpp` 中配置：
+数据库连接信息已在 `backend/main.cpp` 中配置：
 
 - **主机**: localhost
 - **用户名**: root
@@ -107,9 +131,9 @@ mysql -u root -p123456 business_trip_system < database/init_data.sql
 - **数据库**: business_trip_system
 - **端口**: 3306
 
-如需修改密码，请编辑 `backend/database.cpp` 文件中的 `connect` 函数调用。
+如需修改密码，请编辑 `backend/main.cpp` 文件第180行的 `db.connect` 函数调用。
 
-### 第四步：编译项目
+### 第四步：编译项目（如需重新编译）
 
 进入 `backend` 目录，运行编译脚本：
 
@@ -120,29 +144,26 @@ cd backend
 
 编译成功后会生成 `server.exe` 文件。
 
+**注意**：编译脚本已配置MySQL路径为 `C:\Program Files\MySQL\MySQL Server 8.0`，无需手动修改。
+
 ### 第五步：启动服务器
 
 **方法一：双击启动（推荐）**
 
-双击项目根目录下的 `启动服务器.ps1` 文件。
+双击项目根目录下的 `启动服务器.bat` 文件。
 
-**方法二：PowerShell命令启动**
+**方法二：命令行启动**
 
 ```powershell
-cd "E:\微信download中心\信息系统综合设计课设\AI_work_space\员工出差管理系统项目\backend"
+cd "E:\微信download中心\信息系统综合设计课设\员工出差管理系统v2.0.1\backend"
 .\server.exe
 ```
 
-**方法三：使用启动脚本**
-
-```powershell
-# 在项目根目录下
-.\启动服务器.ps1
+服务器启动成功后会显示：
 ```
-
-服务器启动成功后会显示：`Server running on http://localhost:8080`
-
-**注意**：首次启动前，请确保MySQL服务已启动，且数据库已初始化完成。
+Database connected successfully
+Server running on http://localhost:8080
+```
 
 ### 第六步：访问系统
 
@@ -160,6 +181,7 @@ cd "E:\微信download中心\信息系统综合设计课设\AI_work_space\员工�
 
 | 功能 | 路径 | 说明 |
 | --- | --- | --- |
+| 工作台 | /employee | 员工端首页，快速操作入口 |
 | 个人信息管理 | /employee/profile | 查询和修改个人基本信息 |
 | 出差通知查询 | /employee/notifications | 查看出差通知及阅读状态 |
 | 出差申请 | /employee/apply | 提交出差申请单 |
@@ -169,6 +191,7 @@ cd "E:\微信download中心\信息系统综合设计课设\AI_work_space\员工�
 
 | 功能 | 路径 | 说明 |
 | --- | --- | --- |
+| 控制台 | /admin | 管理员端首页，功能模块概览 |
 | 员工信息管理 | /admin/employee | 添加、修改、删除员工 |
 | 部门信息管理 | /admin/department | 添加、修改、删除部门 |
 | 出差申请审批 | /admin/application | 审批员工出差申请 |
@@ -289,13 +312,21 @@ E007,钱九,女,D002,财务主管,123456789012345679,6222021234567890125,6222021
 | E004 | 赵六 | 女 | D001 | 软件工程师 | 13800138004 |
 | E005 | 钱七 | 男 | D002 | 销售代表 | 13800138005 |
 
+## 修改记录
+
+| 修改时间 | 修改内容 | 修改位置 |
+| --- | --- | --- |
+| 2026-07-11 | 数据库密码从 `qwe123` 修改为 `123456` | backend/main.cpp |
+| 2026-07-11 | MySQL路径从 `D:\Program Files\MySQL\` 修改为 `C:\Program Files\MySQL\` | backend/build.bat |
+| 2026-07-11 | MySQL路径从 `D:\PROGRA~1\MySQL\` 修改为 `C:\PROGRA~1\MySQL\` | 启动服务器.bat |
+
 ## 注意事项
 
-1. **MySQL密码**：默认密码为 `123456`，如需修改请编辑 `backend/database.cpp`
+1. **MySQL密码**：默认密码为 `123456`，如需修改请编辑 `backend/main.cpp`
 2. **字符集**：数据库使用UTF-8字符集，确保连接编码正确
 3. **端口占用**：如果端口8080被占用，请释放端口或修改代码中的端口号
 4. **运行目录**：服务器必须在 `backend` 目录下运行，否则CSS文件无法加载
-5. **libmysql.dll**：确保 `libmysql.dll` 与 `server.exe` 在同一目录下
+5. **动态链接库**：确保 `libmysql.dll`、`libcrypto-3-x64.dll`、`libssl-3-x64.dll` 与 `server.exe` 在同一目录下
 6. **前端资源**：CSS文件位于 `../frontend/css/style.css`，服务器启动时会自动加载
 
 ## 课程设计要求完成情况
@@ -321,9 +352,9 @@ E007,钱九,女,D002,财务主管,123456789012345679,6222021234567890125,6222021
 
 **解决**：确保MySQL安装路径为 `C:\Program Files\MySQL\MySQL Server 8.0`，或修改 `build.bat` 中的 `-I` 路径参数。
 
-### Q2: 运行时提示找不到libmysql.dll？
+### Q2: 运行时提示找不到动态链接库？
 
-**解决**：将MySQL安装目录 `lib\libmysql.dll` 复制到 `backend` 目录下。
+**解决**：确保 `libmysql.dll`、`libcrypto-3-x64.dll`、`libssl-3-x64.dll` 与 `server.exe` 在同一目录下。
 
 ### Q3: 网页显示空白或CSS不生效？
 
@@ -333,13 +364,12 @@ E007,钱九,女,D002,财务主管,123456789012345679,6222021234567890125,6222021
 
 **解决**：
 1. 检查MySQL服务是否启动
-2. 确认用户名和密码正确
-3. 确认数据库已创建
+2. 确认用户名和密码正确（默认密码为 `123456`）
+3. 确认数据库 `business_trip_system` 已创建
 
-## 联系方式
+### Q5: 启动服务器.bat双击后崩溃？
 
-如有问题，请联系开发团队。
-
-
-
-测试111
+**解决**：
+1. 检查MySQL服务是否启动
+2. 确认 `backend` 目录下存在 `server.exe` 和必要的DLL文件
+3. 确认数据库密码正确（已修改为 `123456`）

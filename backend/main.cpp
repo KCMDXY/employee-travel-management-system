@@ -177,7 +177,7 @@ void setup_routes(httplib::Server& server) {
 // 程序入口
 // ============================================================
 int main() {
-    if (!db.connect("localhost", "root", "qwe123", "business_trip_system", 3306)) {
+    if (!db.connect("localhost", "root", "123456", "business_trip_system", 3306)) {
         std::cerr << "Database connection failed: " << db.getLastError() << std::endl;
         return 1;
     }
