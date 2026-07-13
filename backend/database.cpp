@@ -1,7 +1,9 @@
 #include "database.h"
 #include <iostream>
+#include <thread>
+#include <chrono>
 
-Database::Database() : conn(nullptr) {
+Database::Database() : conn(nullptr), port(3306) {
     mysql_library_init(0, nullptr, nullptr);
 }
 
@@ -10,9 +12,15 @@ Database::~Database() {
     mysql_library_end();
 }
 
-bool Database::connect(const std::string& host, const std::string& user,
-                       const std::string& password, const std::string& dbname,
-                       unsigned int port) {
+bool Database::connect(const std::string& host_, const std::string& user_,
+                       const std::string& password_, const std::string& dbname_,
+                       unsigned int port_) {
+    this->host = host_;
+    this->user = user_;
+    this->password = password_;
+    this->dbname = dbname_;
+    this->port = port_;
+    
     conn = mysql_init(nullptr);
     if (!conn) {
         lastError = "mysql_init failed";
@@ -100,6 +108,38 @@ unsigned long long Database::getInsertId() {
         return 0;
     }
     return mysql_insert_id(conn);
+}
+
+bool Database::isConnected() {
+    return conn != nullptr && mysql_ping(conn) == 0;
+}
+
+bool Database::reconnect() {
+    disconnect();
+    return connect(host, user, password, dbname, port);
+}
+
+void Database::setTimeout(int seconds) {
+    if (conn) {
+        unsigned int timeout = seconds;
+        mysql_options(conn, MYSQL_OPT_READ_TIMEOUT, &timeout);
+        mysql_options(conn, MYSQL_OPT_WRITE_TIMEOUT, &timeout);
+    }
+}
+
+bool Database::executeWithRetry(const std::string& sql, int maxRetries) {
+    for (int i = 0; i < maxRetries; i++) {
+        if (!isConnected()) {
+            if (!reconnect()) {
+                lastError = "Database reconnect failed";
+                return false;
+            }
+        }
+        if (execute(sql)) return true;
+        lastError = mysql_error(conn);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+    return false;
 }
 
 Database db;

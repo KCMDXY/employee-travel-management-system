@@ -5,6 +5,7 @@ g++ -std=c++11 -I. -I"C:\Program Files\MySQL\MySQL Server 8.0\include" -L"C:\Pro
     model\employee_model.cpp model\trip_model.cpp ^
     view\layout.cpp view\employee_view.cpp view\admin_view.cpp ^
     controller\employee_controller.cpp controller\admin_controller.cpp ^
+    utils\security_utils.cpp utils\input_validator.cpp utils\logger.cpp ^
     -lmysql -lws2_32
 
 if %errorlevel% equ 0 (

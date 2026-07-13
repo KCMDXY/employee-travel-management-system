@@ -1,6 +1,9 @@
 #include "employee_controller.h"
 #include "../view/employee_view.h"
 #include "../view/layout.h"
+#include "../utils/security_utils.h"
+#include "../utils/input_validator.h"
+#include "../utils/logger.h"
 
 /* ============================================================
  * EmployeeController 实现
@@ -25,7 +28,7 @@ void EmployeeController::index(const httplib::Request& req, httplib::Response& r
 
     std::string html = EmployeeView::renderIndex(
         deptCount, empCount, tripCount, pendCount);
-    res.set_content(html, "text/html");
+    res.set_content(html, "text/html; charset=UTF-8");
 }
 
 // ============================================================
@@ -37,13 +40,13 @@ void EmployeeController::profile(const httplib::Request& req, httplib::Response&
 
     // 无工号 → 显示查询表单
     if (empId.empty()) {
-        res.set_content(EmployeeView::renderProfileForm(), "text/html");
+        res.set_content(EmployeeView::renderProfileForm(), "text/html; charset=UTF-8");
         return;
     }
 
     // 员工不存在 → 错误提示
     if (!empModel.exists(empId)) {
-        res.set_content(EmployeeView::renderProfileNotFound(), "text/html");
+        res.set_content(EmployeeView::renderProfileNotFound(), "text/html; charset=UTF-8");
         return;
     }
 
@@ -61,7 +64,7 @@ void EmployeeController::profile(const httplib::Request& req, httplib::Response&
 
     std::string html = EmployeeView::renderProfile(
         emp, stats, deptName, recentTrips);
-    res.set_content(html, "text/html");
+    res.set_content(html, "text/html; charset=UTF-8");
 }
 
 // ============================================================
@@ -71,17 +74,38 @@ void EmployeeController::updateProfile(const httplib::Request& req, httplib::Res
     auto params = parse_form_data(req.body);
     std::string empId = params["emp_id"];
 
+    if (!InputValidator::isValidEmpId(empId)) {
+        res.set_content(EmployeeView::renderUpdateFail(empId), "text/html; charset=UTF-8");
+        Logger::logWarning("联系方式修改失败: 工号格式不正确 - " + empId);
+        return;
+    }
+
+    if (!params["emp_email"].empty() && !SecurityUtils::validateEmail(params["emp_email"])) {
+        res.set_content(EmployeeView::renderUpdateFail(empId), "text/html; charset=UTF-8");
+        Logger::logWarning("联系方式修改失败: 邮箱格式不正确 - " + empId);
+        return;
+    }
+
+    if (!params["emp_phone"].empty() && !SecurityUtils::validatePhone(params["emp_phone"])) {
+        res.set_content(EmployeeView::renderUpdateFail(empId), "text/html; charset=UTF-8");
+        Logger::logWarning("联系方式修改失败: 手机号格式不正确 - " + empId);
+        return;
+    }
+
     bool ok = empModel.updateContact(
-        empId,
-        params["emp_phone"],
-        params["emp_email"],
-        params["emp_address"]
+        SecurityUtils::escapeSQL(empId),
+        SecurityUtils::escapeSQL(params["emp_phone"]),
+        SecurityUtils::escapeSQL(params["emp_email"]),
+        SecurityUtils::escapeSQL(params["emp_address"])
     );
 
     if (ok) {
-        res.set_content(EmployeeView::renderUpdateSuccess(empId), "text/html");
+        res.set_content(EmployeeView::renderUpdateSuccess(empId), "text/html; charset=UTF-8");
+        Logger::logInfo("联系方式修改成功: " + empId);
     } else {
-        res.set_content(EmployeeView::renderUpdateFail(empId), "text/html");
+        std::string errorMsg = db.getLastError();
+        res.set_content(EmployeeView::renderUpdateFail(empId), "text/html; charset=UTF-8");
+        Logger::logError("联系方式修改失败: " + empId + ", 错误: " + errorMsg);
     }
 }
 
@@ -93,12 +117,12 @@ void EmployeeController::notifications(const httplib::Request& req, httplib::Res
         ? req.params.at("emp_id") : "";
 
     if (empId.empty()) {
-        res.set_content(EmployeeView::renderNotifForm(), "text/html");
+        res.set_content(EmployeeView::renderNotifForm(), "text/html; charset=UTF-8");
         return;
     }
 
     auto notifs = tripModel.getNotificationsByEmpId(empId);
-    res.set_content(EmployeeView::renderNotifList(notifs), "text/html");
+    res.set_content(EmployeeView::renderNotifList(notifs), "text/html; charset=UTF-8");
 }
 
 // ============================================================
@@ -108,7 +132,7 @@ void EmployeeController::apply(const httplib::Request& req, httplib::Response& r
     int totalApps = tripModel.getTotalAppCount();
     int pendApps = tripModel.getPendingAppCount();
     res.set_content(
-        EmployeeView::renderApplyForm(totalApps, pendApps), "text/html");
+        EmployeeView::renderApplyForm(totalApps, pendApps), "text/html; charset=UTF-8");
 }
 
 // ============================================================
@@ -116,19 +140,32 @@ void EmployeeController::apply(const httplib::Request& req, httplib::Response& r
 // ============================================================
 void EmployeeController::submitApply(const httplib::Request& req, httplib::Response& res) {
     auto p = parse_form_data(req.body);
+    
+    std::string validationResult = InputValidator::validateTripApplication(
+        p["emp_id"], p["app_location"], p["app_start_time"], p["app_end_time"], p["app_reason"]
+    );
+    
+    if (!validationResult.empty()) {
+        res.set_content(EmployeeView::renderApplyFail(validationResult), "text/html; charset=UTF-8");
+        Logger::logWarning("出差申请验证失败: " + p["emp_id"] + ", " + validationResult);
+        return;
+    }
 
     bool ok = tripModel.submitApplication(
-        p["emp_id"],
-        p["app_location"],
-        p["app_start_time"],
-        p["app_end_time"],
-        p["app_reason"]
+        SecurityUtils::escapeSQL(p["emp_id"]),
+        SecurityUtils::escapeSQL(p["app_location"]),
+        SecurityUtils::escapeSQL(p["app_start_time"]),
+        SecurityUtils::escapeSQL(p["app_end_time"]),
+        SecurityUtils::escapeSQL(p["app_reason"])
     );
 
     if (ok) {
-        res.set_content(EmployeeView::renderApplySuccess(p["emp_id"]), "text/html");
+        res.set_content(EmployeeView::renderApplySuccess(p["emp_id"]), "text/html; charset=UTF-8");
+        Logger::logInfo("出差申请提交成功: " + p["emp_id"]);
     } else {
-        res.set_content(EmployeeView::renderApplyFail(), "text/html");
+        std::string errorMsg = db.getLastError();
+        res.set_content(EmployeeView::renderApplyFail(errorMsg), "text/html; charset=UTF-8");
+        Logger::logError("出差申请提交失败: " + p["emp_id"] + ", 错误: " + errorMsg);
     }
 }
 
@@ -144,14 +181,14 @@ void EmployeeController::taskConfirm(const httplib::Request& req, httplib::Respo
         int total = tripModel.getTripCount();
         int pend = tripModel.getPendingTripCount();
         res.set_content(
-            EmployeeView::renderTaskQueryForm(total, pend), "text/html");
+            EmployeeView::renderTaskQueryForm(total, pend), "text/html; charset=UTF-8");
         return;
     }
 
     // 有工号 → 显示个人任务列表
     auto trips = tripModel.getTripsByEmpId(empId);
     res.set_content(
-        EmployeeView::renderTaskList(trips, empId), "text/html");
+        EmployeeView::renderTaskList(trips, empId), "text/html; charset=UTF-8");
 }
 
 // ============================================================
@@ -159,12 +196,30 @@ void EmployeeController::taskConfirm(const httplib::Request& req, httplib::Respo
 // ============================================================
 void EmployeeController::confirmTask(const httplib::Request& req, httplib::Response& res) {
     auto p = parse_form_data(req.body);
+    
+    std::string tripId = p["trip_id"];
+    std::string empId = p["emp_id"];
 
-    if (tripModel.confirmTask(p["trip_id"])) {
+    if (tripId.empty()) {
+        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        Logger::logWarning("任务确认失败: 任务ID为空");
+        return;
+    }
+
+    if (!InputValidator::isValidEmpId(empId)) {
+        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        Logger::logWarning("任务确认失败: 工号格式不正确 - " + empId);
+        return;
+    }
+
+    if (tripModel.confirmTask(SecurityUtils::escapeSQL(tripId))) {
         res.set_content(
-            EmployeeView::renderTaskOpSuccess(p["emp_id"], "任务已确认"), "text/html");
+            EmployeeView::renderTaskOpSuccess(empId, "任务已确认"), "text/html; charset=UTF-8");
+        Logger::logInfo("任务确认成功: " + tripId + ", 员工: " + empId);
     } else {
-        res.set_content(EmployeeView::renderTaskOpFail(p["emp_id"]), "text/html");
+        std::string errorMsg = db.getLastError();
+        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        Logger::logError("任务确认失败: " + tripId + ", 员工: " + empId + ", 错误: " + errorMsg);
     }
 }
 
@@ -173,11 +228,29 @@ void EmployeeController::confirmTask(const httplib::Request& req, httplib::Respo
 // ============================================================
 void EmployeeController::completeTask(const httplib::Request& req, httplib::Response& res) {
     auto p = parse_form_data(req.body);
+    
+    std::string tripId = p["trip_id"];
+    std::string empId = p["emp_id"];
 
-    if (tripModel.completeTask(p["trip_id"])) {
+    if (tripId.empty()) {
+        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        Logger::logWarning("任务完成失败: 任务ID为空");
+        return;
+    }
+
+    if (!InputValidator::isValidEmpId(empId)) {
+        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        Logger::logWarning("任务完成失败: 工号格式不正确 - " + empId);
+        return;
+    }
+
+    if (tripModel.completeTask(SecurityUtils::escapeSQL(tripId))) {
         res.set_content(
-            EmployeeView::renderTaskOpSuccess(p["emp_id"], "任务已完成"), "text/html");
+            EmployeeView::renderTaskOpSuccess(empId, "任务已完成"), "text/html; charset=UTF-8");
+        Logger::logInfo("任务完成成功: " + tripId + ", 员工: " + empId);
     } else {
-        res.set_content(EmployeeView::renderTaskOpFail(p["emp_id"]), "text/html");
+        std::string errorMsg = db.getLastError();
+        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        Logger::logError("任务完成失败: " + tripId + ", 员工: " + empId + ", 错误: " + errorMsg);
     }
 }

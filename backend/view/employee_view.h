@@ -45,7 +45,7 @@ public:
     static std::string renderApplySuccess(const std::string& empId);
 
     /* 申请提交失败 */
-    static std::string renderApplyFail();
+    static std::string renderApplyFail(const std::string& message = "");
 
     /* 任务确认页：查询表单 + 概览 */
     static std::string renderTaskQueryForm(int totalTrips, int pendingTrips);

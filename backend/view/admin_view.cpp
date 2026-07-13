@@ -1,5 +1,6 @@
 #include "admin_view.h"
 #include "layout.h"
+#include "../utils/security_utils.h"
 
 std::string AdminView::renderIndex(int deptCount, int empCount,
                                     int pendCount, int tripCount) {
@@ -51,9 +52,9 @@ std::string AdminView::renderEmployeeList(const std::vector<EmployeeData>& emps)
 </div>
 <div class="table-wrap fade-up d2"><table><tr><th>工号</th><th>姓名</th><th>性别</th><th>部门</th><th>职位</th><th>联系电话</th><th>操作</th></tr>)";
     for (auto& e : emps) {
-        auto deptR = db.queryResult("SELECT dept_name FROM department WHERE dept_id = '" + e.dept_id + "'");
-        std::string dn = deptR.empty() ? e.dept_id : deptR[0]["dept_name"];
-        html += R"(<tr><td class="mono-cell">)" + e.emp_id + R"(</td><td><strong>)" + e.emp_name + R"(</strong></td><td>)" + e.emp_gender + R"(</td><td>)" + dn + R"(</td><td>)" + e.emp_position + R"(</td><td>)" + e.emp_phone + R"(</td><td class="actions"><a href="/admin/edit_employee?emp_id=)" + e.emp_id + R"(" class="btn-link">编辑</a><a href="/admin/delete_employee?emp_id=)" + e.emp_id + R"(" class="btn-link danger">删除</a></td></tr>)";
+        auto deptR = db.queryResult("SELECT dept_name FROM department WHERE dept_id = '" + SecurityUtils::escapeSQL(e.dept_id) + "'");
+        std::string dn = deptR.empty() ? SecurityUtils::escapeHTML(e.dept_id) : SecurityUtils::escapeHTML(deptR[0]["dept_name"]);
+        html += R"(<tr><td class="mono-cell">)" + SecurityUtils::escapeHTML(e.emp_id) + R"(</td><td><strong>)" + SecurityUtils::escapeHTML(e.emp_name) + R"(</strong></td><td>)" + SecurityUtils::escapeHTML(e.emp_gender) + R"(</td><td>)" + dn + R"(</td><td>)" + SecurityUtils::escapeHTML(e.emp_position) + R"(</td><td>)" + SecurityUtils::escapeHTML(e.emp_phone) + R"(</td><td class="actions"><a href="/admin/edit_employee?emp_id=)" + SecurityUtils::escapeHTML(e.emp_id) + R"(" class="btn-link">编辑</a><a href="/admin/delete_employee?emp_id=)" + SecurityUtils::escapeHTML(e.emp_id) + R"(" class="btn-link danger">删除</a></td></tr>)";
     }
     html += R"(</table></div>)";
     html += Layout::footer();
@@ -111,38 +112,38 @@ std::string AdminView::renderEditEmployee(const EmployeeData& emp,
     std::string html = Layout::adminHeader();
     html += R"(<div class="page-header fade-up"><h1>编辑员工</h1></div>
 <div class="profile-card fade-up d1" style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
-<div class="profile-avatar">)" + emp.emp_name.substr(0,1) + R"(</div>
-<div><h2 style="font-size: 16px;">)" + emp.emp_name + R"(</h2><div style="font-size: 13px; color: #6b7280;">)" + emp.emp_position + R"( · )" + deptName + R"( · 出差 )" + std::to_string(tripCount) + R"( 次</div></div>
+<div class="profile-avatar">)" + SecurityUtils::escapeHTML(emp.emp_name.substr(0,1)) + R"(</div>
+<div><h2 style="font-size: 16px;">)" + SecurityUtils::escapeHTML(emp.emp_name) + R"(</h2><div style="font-size: 13px; color: #6b7280;">)" + SecurityUtils::escapeHTML(emp.emp_position) + R"( · )" + SecurityUtils::escapeHTML(deptName) + R"( · 出差 )" + std::to_string(tripCount) + R"( 次</div></div>
 </div>
 <div class="split-row fade-up d2">
 <div class="form-section" style="margin: 0;">
 <h3>编辑信息</h3>
 <form method="post" action="/admin/update_employee">
-<input type="hidden" name="emp_id" value=")" + emp.emp_id + R"(">
+<input type="hidden" name="emp_id" value=")" + SecurityUtils::escapeHTML(emp.emp_id) + R"(">
 <div class="form-row">
-<div class="form-group"><label>姓名<span class="required">*</span></label><input type="text" name="emp_name" value=")" + emp.emp_name + R"(" required></div>
-<div class="form-group"><label>性别<span class="required">*</span></label><input type="text" name="emp_gender" value=")" + emp.emp_gender + R"(" required></div>
+<div class="form-group"><label>姓名<span class="required">*</span></label><input type="text" name="emp_name" value=")" + SecurityUtils::escapeHTML(emp.emp_name) + R"(" required></div>
+<div class="form-group"><label>性别<span class="required">*</span></label><input type="text" name="emp_gender" value=")" + SecurityUtils::escapeHTML(emp.emp_gender) + R"(" required></div>
 </div>
 <div class="form-row">
 <div class="form-group"><label>部门</label><select name="dept_id"><option value="">请选择</option>)";
     for (auto& d : depts) {
         std::string sel = (d.first == emp.dept_id) ? " selected" : "";
-        html += R"(<option value=")" + d.first + R"(")" + sel + R"(>)" + d.first + " - " + d.second + R"(</option>)";
+        html += R"(<option value=")" + SecurityUtils::escapeHTML(d.first) + R"(")" + sel + R"(>)" + SecurityUtils::escapeHTML(d.first) + " - " + SecurityUtils::escapeHTML(d.second) + R"(</option>)";
     }
     html += R"(</select></div>
-<div class="form-group"><label>职位<span class="required">*</span></label><input type="text" name="emp_position" value=")" + emp.emp_position + R"(" required></div>
+<div class="form-group"><label>职位<span class="required">*</span></label><input type="text" name="emp_position" value=")" + SecurityUtils::escapeHTML(emp.emp_position) + R"(" required></div>
 </div>
 <div class="form-row">
-<div class="form-group"><label>身份证号</label><input type="text" name="emp_id_card" value=")" + emp.emp_id_card + R"("></div>
-<div class="form-group"><label>薪资账号<span class="required">*</span></label><input type="text" name="emp_salary_account" value=")" + emp.emp_salary_account + R"(" required></div>
+<div class="form-group"><label>身份证号</label><input type="text" name="emp_id_card" value=")" + SecurityUtils::escapeHTML(emp.emp_id_card) + R"("></div>
+<div class="form-group"><label>薪资账号<span class="required">*</span></label><input type="text" name="emp_salary_account" value=")" + SecurityUtils::escapeHTML(emp.emp_salary_account) + R"(" required></div>
 </div>
 <div class="form-row">
-<div class="form-group"><label>公务卡号</label><input type="text" name="emp_business_card" value=")" + emp.emp_business_card + R"("></div>
-<div class="form-group"><label>联系电话</label><input type="text" name="emp_phone" value=")" + emp.emp_phone + R"("></div>
+<div class="form-group"><label>公务卡号</label><input type="text" name="emp_business_card" value=")" + SecurityUtils::escapeHTML(emp.emp_business_card) + R"("></div>
+<div class="form-group"><label>联系电话</label><input type="text" name="emp_phone" value=")" + SecurityUtils::escapeHTML(emp.emp_phone) + R"("></div>
 </div>
 <div class="form-row">
-<div class="form-group"><label>邮箱</label><input type="text" name="emp_email" value=")" + emp.emp_email + R"("></div>
-<div class="form-group"><label>家庭住址</label><input type="text" name="emp_address" value=")" + emp.emp_address + R"("></div>
+<div class="form-group"><label>邮箱</label><input type="text" name="emp_email" value=")" + SecurityUtils::escapeHTML(emp.emp_email) + R"("></div>
+<div class="form-group"><label>家庭住址</label><input type="text" name="emp_address" value=")" + SecurityUtils::escapeHTML(emp.emp_address) + R"("></div>
 </div>
 <div class="form-actions">
 <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> 保存</button>
@@ -153,9 +154,9 @@ std::string AdminView::renderEditEmployee(const EmployeeData& emp,
 <div class="card" style="margin: 0;">
 <div class="card-header"><h3><i data-lucide="info"></i>基本信息</h3></div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px;">
-<div style="color: #9ca3af;">工号</div><div class="mono-cell" style="color: #1677ff;">)" + emp.emp_id + R"(</div>
-<div style="color: #9ca3af;">姓名</div><div>)" + emp.emp_name + R"(</div>
-<div style="color: #9ca3af;">部门</div><div>)" + deptName + R"(</div>
+<div style="color: #9ca3af;">工号</div><div class="mono-cell" style="color: #1677ff;">)" + SecurityUtils::escapeHTML(emp.emp_id) + R"(</div>
+<div style="color: #9ca3af;">姓名</div><div>)" + SecurityUtils::escapeHTML(emp.emp_name) + R"(</div>
+<div style="color: #9ca3af;">部门</div><div>)" + SecurityUtils::escapeHTML(deptName) + R"(</div>
 <div style="color: #9ca3af;">出差次数</div><div>)" + std::to_string(tripCount) + R"( 次</div>
 </div>
 </div>
@@ -172,9 +173,9 @@ std::string AdminView::renderDepartmentList(const std::vector<std::map<std::stri
 <div class="table-wrap fade-up d2"><table><tr><th>编号</th><th>名称</th><th>负责人</th><th>操作</th></tr>)";
     for (auto& row : depts) {
         std::string mgr = row.count("emp_name") && !row.at("emp_name").empty()
-            ? row.at("dept_manager") + " " + row.at("emp_name")
-            : (row.at("dept_manager").empty() ? "-" : row.at("dept_manager"));
-        html += R"(<tr><td class="mono-cell">)" + row.at("dept_id") + R"(</td><td><strong>)" + row.at("dept_name") + R"(</strong></td><td>)" + mgr + R"(</td><td class="actions"><a href="/admin/edit_department?dept_id=)" + row.at("dept_id") + R"(" class="btn-link">编辑</a><a href="/admin/delete_department?dept_id=)" + row.at("dept_id") + R"(" class="btn-link danger">删除</a></td></tr>)";
+            ? SecurityUtils::escapeHTML(row.at("dept_manager")) + " " + SecurityUtils::escapeHTML(row.at("emp_name"))
+            : (row.at("dept_manager").empty() ? "-" : SecurityUtils::escapeHTML(row.at("dept_manager")));
+        html += R"(<tr><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.at("dept_id")) + R"(</td><td><strong>)" + SecurityUtils::escapeHTML(row.at("dept_name")) + R"(</strong></td><td>)" + mgr + R"(</td><td class="actions"><a href="/admin/edit_department?dept_id=)" + SecurityUtils::escapeHTML(row.at("dept_id")) + R"(" class="btn-link">编辑</a><a href="/admin/delete_department?dept_id=)" + SecurityUtils::escapeHTML(row.at("dept_id")) + R"(" class="btn-link danger">删除</a></td></tr>)";
     }
     html += R"(</table></div>)";
     html += Layout::footer();
@@ -235,9 +236,9 @@ std::string AdminView::renderAppList(const std::vector<ApplicationData>& apps) {
         else badge = R"(<span class="tag tag-danger">已驳回</span>)";
         std::string actions;
         if (row.app_status == "待审批") {
-            actions = R"(<form method="post" action="/admin/approve_application" style="display:inline"><input type="hidden" name="app_id" value=")" + row.app_id + R"("><input type="hidden" name="action" value="approve"><button class="btn btn-success btn-sm"><i data-lucide="check"></i></button></form> <form method="post" action="/admin/approve_application" style="display:inline"><input type="hidden" name="app_id" value=")" + row.app_id + R"("><input type="hidden" name="action" value="reject"><button class="btn btn-danger btn-sm"><i data-lucide="x"></i></button></form>)";
+            actions = R"(<form method="post" action="/admin/approve_application" style="display:inline"><input type="hidden" name="app_id" value=")" + SecurityUtils::escapeHTML(row.app_id) + R"("><input type="hidden" name="action" value="approve"><button class="btn btn-success btn-sm"><i data-lucide="check"></i></button></form> <form method="post" action="/admin/approve_application" style="display:inline"><input type="hidden" name="app_id" value=")" + SecurityUtils::escapeHTML(row.app_id) + R"("><input type="hidden" name="action" value="reject"><button class="btn btn-danger btn-sm"><i data-lucide="x"></i></button></form>)";
         }
-        html += R"(<tr><td><strong>)" + row.emp_name + R"(</strong></td><td>)" + row.dept_id + R"(</td><td>)" + row.app_location + R"(</td><td class="mono-cell">)" + row.app_start_time + R"(</td><td class="text-cell">)" + row.app_reason + R"(</td><td class="mono-cell">)" + row.app_submit_time + R"(</td><td>)" + badge + R"(</td><td class="actions">)" + actions + R"(</td></tr>)";
+        html += R"(<tr><td><strong>)" + SecurityUtils::escapeHTML(row.emp_name) + R"(</strong></td><td>)" + SecurityUtils::escapeHTML(row.dept_id) + R"(</td><td>)" + SecurityUtils::escapeHTML(row.app_location) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.app_start_time) + R"(</td><td class="text-cell">)" + SecurityUtils::escapeHTML(row.app_reason) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.app_submit_time) + R"(</td><td>)" + badge + R"(</td><td class="actions">)" + actions + R"(</td></tr>)";
     }
     html += R"(</table></div>)";
     html += Layout::footer();
@@ -255,7 +256,7 @@ std::string AdminView::renderTripList(const std::vector<TripData>& trips) {
         if (row.trip_status == "待确认") badge = R"(<span class="tag tag-warning">待确认</span>)";
         else if (row.trip_status == "进行中") badge = R"(<span class="tag tag-info">进行中</span>)";
         else badge = R"(<span class="tag tag-success">已完成</span>)";
-        html += R"(<tr><td class="mono-cell">)" + row.trip_id + R"(</td><td><strong>)" + row.emp_name + R"(</strong></td><td>)" + row.trip_location + R"(</td><td class="mono-cell">)" + row.trip_start_time + R"(</td><td class="mono-cell">)" + row.trip_end_time + R"(</td><td class="text-cell">)" + row.trip_description + R"(</td><td>)" + badge + R"(</td><td class="actions"><a href="/admin/edit_trip?trip_id=)" + row.trip_id + R"(" class="btn-link">编辑</a></td></tr>)";
+        html += R"(<tr><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_id) + R"(</td><td><strong>)" + SecurityUtils::escapeHTML(row.emp_name) + R"(</strong></td><td>)" + SecurityUtils::escapeHTML(row.trip_location) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_start_time) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_end_time) + R"(</td><td class="text-cell">)" + SecurityUtils::escapeHTML(row.trip_description) + R"(</td><td>)" + badge + R"(</td><td class="actions"><a href="/admin/edit_trip?trip_id=)" + SecurityUtils::escapeHTML(row.trip_id) + R"(" class="btn-link">编辑</a></td></tr>)";
     }
     html += R"(</table></div>)";
     html += Layout::footer();
@@ -293,17 +294,17 @@ std::string AdminView::renderAddTrip(const std::vector<std::pair<std::string,std
 std::string AdminView::renderEditTrip(const TripData& trip) {
     std::string html = Layout::adminHeader();
     html += R"(<div class="page-header fade-up"><h1>编辑任务</h1></div>
-<div class="form-section fade-up d1" style="max-width: 700px;"><h3>编辑 )" + trip.trip_id + R"(</h3>
-<form method="post" action="/admin/update_trip"><input type="hidden" name="trip_id" value=")" + trip.trip_id + R"(">
+<div class="form-section fade-up d1" style="max-width: 700px;"><h3>编辑 )" + SecurityUtils::escapeHTML(trip.trip_id) + R"(</h3>
+<form method="post" action="/admin/update_trip"><input type="hidden" name="trip_id" value=")" + SecurityUtils::escapeHTML(trip.trip_id) + R"(">
 <div class="form-row">
-<div class="form-group"><label>员工<span class="required">*</span></label><input type="text" name="emp_id" value=")" + trip.emp_id + R"(" required></div>
-<div class="form-group"><label>地点<span class="required">*</span></label><input type="text" name="trip_location" value=")" + trip.trip_location + R"(" required></div>
+<div class="form-group"><label>员工<span class="required">*</span></label><input type="text" name="emp_id" value=")" + SecurityUtils::escapeHTML(trip.emp_id) + R"(" required></div>
+<div class="form-group"><label>地点<span class="required">*</span></label><input type="text" name="trip_location" value=")" + SecurityUtils::escapeHTML(trip.trip_location) + R"(" required></div>
 </div>
 <div class="form-row">
-<div class="form-group"><label>开始</label><input type="datetime-local" name="trip_start_time" value=")" + trip.trip_start_time.substr(0,16) + R"(" required></div>
-<div class="form-group"><label>结束</label><input type="datetime-local" name="trip_end_time" value=")" + trip.trip_end_time.substr(0,16) + R"(" required></div>
+<div class="form-group"><label>开始</label><input type="datetime-local" name="trip_start_time" value=")" + SecurityUtils::escapeHTML(trip.trip_start_time.substr(0,16)) + R"(" required></div>
+<div class="form-group"><label>结束</label><input type="datetime-local" name="trip_end_time" value=")" + SecurityUtils::escapeHTML(trip.trip_end_time.substr(0,16)) + R"(" required></div>
 </div>
-<div class="form-group"><label>描述</label><textarea name="trip_description">)" + trip.trip_description + R"(</textarea></div>
+<div class="form-group"><label>描述</label><textarea name="trip_description">)" + SecurityUtils::escapeHTML(trip.trip_description) + R"(</textarea></div>
 <div class="form-row">
 <div class="form-group"><label>状态</label><select name="trip_status">
 <option value="待确认")" + (trip.trip_status=="待确认"?" selected":"") + R"(>待确认</option>
@@ -520,7 +521,7 @@ std::string AdminView::renderQueryResult(const std::string& type,
         if (type == "employee") {
             html += R"(<tr><th>工号</th><th>姓名</th><th>性别</th><th>部门</th><th>职位</th><th>电话</th></tr>)";
             for (auto& row : result)
-                html += R"(<tr><td class="mono-cell">)" + row.at("emp_id") + R"(</td><td><strong>)" + row.at("emp_name") + R"(</strong></td><td>)" + row.at("emp_gender") + R"(</td><td>)" + row.at("dept_id") + R"(</td><td>)" + row.at("emp_position") + R"(</td><td>)" + row.at("emp_phone") + R"(</td></tr>)";
+                html += R"(<tr><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.at("emp_id")) + R"(</td><td><strong>)" + SecurityUtils::escapeHTML(row.at("emp_name")) + R"(</strong></td><td>)" + SecurityUtils::escapeHTML(row.at("emp_gender")) + R"(</td><td>)" + SecurityUtils::escapeHTML(row.at("dept_id")) + R"(</td><td>)" + SecurityUtils::escapeHTML(row.at("emp_position")) + R"(</td><td>)" + SecurityUtils::escapeHTML(row.at("emp_phone")) + R"(</td></tr>)";
         } else if (type == "trip") {
             html += R"(<tr><th>编号</th><th>地点</th><th>时间</th><th>员工</th><th>状态</th></tr>)";
             for (auto& row : result) {
@@ -528,7 +529,7 @@ std::string AdminView::renderQueryResult(const std::string& type,
                 if (row.at("trip_status") == "待确认") badge = R"(<span class="tag tag-warning">待确认</span>)";
                 else if (row.at("trip_status") == "进行中") badge = R"(<span class="tag tag-info">进行中</span>)";
                 else badge = R"(<span class="tag tag-success">已完成</span>)";
-                html += R"(<tr><td class="mono-cell">)" + row.at("trip_id") + R"(</td><td>)" + row.at("trip_location") + R"(</td><td class="mono-cell">)" + row.at("trip_start_time") + R"(</td><td class="mono-cell">)" + row.at("emp_id") + R"(</td><td>)" + badge + R"(</td></tr>)";
+                html += R"(<tr><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.at("trip_id")) + R"(</td><td>)" + SecurityUtils::escapeHTML(row.at("trip_location")) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.at("trip_start_time")) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.at("emp_id")) + R"(</td><td>)" + badge + R"(</td></tr>)";
             }
         } else {
             html += R"(<tr><th>编号</th><th>申请人</th><th>地点</th><th>时间</th><th>状态</th></tr>)";
@@ -537,7 +538,7 @@ std::string AdminView::renderQueryResult(const std::string& type,
                 if (row.at("app_status") == "待审批") badge = R"(<span class="tag tag-warning">待审批</span>)";
                 else if (row.at("app_status") == "已批准") badge = R"(<span class="tag tag-success">已批准</span>)";
                 else badge = R"(<span class="tag tag-danger">已驳回</span>)";
-                html += R"(<tr><td class="mono-cell">)" + row.at("app_id") + R"(</td><td class="mono-cell">)" + row.at("emp_id") + R"(</td><td>)" + row.at("app_location") + R"(</td><td class="mono-cell">)" + row.at("app_start_time") + R"(</td><td>)" + badge + R"(</td></tr>)";
+                html += R"(<tr><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.at("app_id")) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.at("emp_id")) + R"(</td><td>)" + SecurityUtils::escapeHTML(row.at("app_location")) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.at("app_start_time")) + R"(</td><td>)" + badge + R"(</td></tr>)";
             }
         }
         html += R"(</table></div>)";
@@ -556,13 +557,13 @@ std::string AdminView::renderStatistics(
 
     html += R"(<div class="chart-section fade-up d1"><h3><i data-lucide="users"></i>各部门员工数量</h3>)";
     for (auto& row : empStats)
-        html += R"(<div class="bar-row"><div class="bar-label">)" + row.at("dept_id") + R"(</div><div class="bar-track"><div class="bar-fill" style="width: )" + std::to_string(std::stoi(row.at("c"))*20) + R"(%;"></div></div><div class="bar-value">)" + row.at("c") + R"(人</div></div>)";
+        html += R"(<div class="bar-row"><div class="bar-label">)" + SecurityUtils::escapeHTML(row.at("dept_id")) + R"(</div><div class="bar-track"><div class="bar-fill" style="width: )" + std::to_string(std::stoi(row.at("c"))*20) + R"(%;"></div></div><div class="bar-value">)" + SecurityUtils::escapeHTML(row.at("c")) + R"(人</div></div>)";
     html += R"(</div>)";
 
     html += R"(<div class="chart-section fade-up d2"><h3><i data-lucide="bar-chart-2"></i>员工出差次数</h3>)";
     int mx = 1; for (auto& row : tripStats) { int c = std::stoi(row.at("c")); if (c > mx) mx = c; }
     for (auto& row : tripStats)
-        html += R"(<div class="bar-row"><div class="bar-label">)" + row.at("emp_id") + R"(</div><div class="bar-track"><div class="bar-fill" style="width: )" + std::to_string((std::stoi(row.at("c"))*100)/mx) + R"(%;"></div></div><div class="bar-value">)" + row.at("c") + R"(次</div></div>)";
+        html += R"(<div class="bar-row"><div class="bar-label">)" + SecurityUtils::escapeHTML(row.at("emp_id")) + R"(</div><div class="bar-track"><div class="bar-fill" style="width: )" + std::to_string((std::stoi(row.at("c"))*100)/mx) + R"(%;"></div></div><div class="bar-value">)" + SecurityUtils::escapeHTML(row.at("c")) + R"(次</div></div>)";
     html += R"(</div>)";
 
     // Pie chart
@@ -586,7 +587,7 @@ std::string AdminView::renderStatistics(
     ci = 0;
     for (auto& row : statusStats) {
         int pct = total > 0 ? (std::stoi(row.at("c")) * 100) / total : 0;
-        html += R"(<div class="legend-item"><div class="legend-dot" style="background: )" + clrs[ci%3] + R"(;"></div><span class="legend-label">)" + row.at("trip_status") + R"(</span><span class="legend-value">)" + std::to_string(pct) + R"(%</span></div>)";
+        html += R"(<div class="legend-item"><div class="legend-dot" style="background: )" + clrs[ci%3] + R"(;"></div><span class="legend-label">)" + SecurityUtils::escapeHTML(row.at("trip_status")) + R"(</span><span class="legend-value">)" + std::to_string(pct) + R"(%</span></div>)";
         ci++;
     }
     html += R"(</div></div></div>)";
@@ -597,7 +598,7 @@ std::string AdminView::renderStatistics(
     int mmx = 1; for (auto& row : monthStats) { int c = std::stoi(row.at("c")); if (c > mmx) mmx = c; }
     for (auto& row : monthStats) {
         int h = mmx > 0 ? (std::stoi(row.at("c")) * 100) / mmx : 0;
-        html += R"(<div class="month-col"><div class="month-bar-wrap"><div class="month-bar" style="height: )" + std::to_string(std::max(h, 5)) + R"(%;"><div class="month-bar-val">)" + row.at("c") + R"(</div></div></div><div class="month-bar-label">)" + row.at("m") + R"(</div></div>)";
+        html += R"(<div class="month-col"><div class="month-bar-wrap"><div class="month-bar" style="height: )" + std::to_string(std::max(h, 5)) + R"(%;"><div class="month-bar-val">)" + SecurityUtils::escapeHTML(row.at("c")) + R"(</div></div></div><div class="month-bar-label">)" + SecurityUtils::escapeHTML(row.at("m")) + R"(</div></div>)";
     }
     html += R"(</div></div>)";
     html += Layout::footer();

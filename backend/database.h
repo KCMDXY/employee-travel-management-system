@@ -23,9 +23,19 @@ public:
     std::string getLastError();
     unsigned long long getInsertId();
     
+    bool isConnected();
+    bool reconnect();
+    void setTimeout(int seconds);
+    bool executeWithRetry(const std::string& sql, int maxRetries = 3);
+    
 private:
     MYSQL* conn;
     std::string lastError;
+    std::string host;
+    std::string user;
+    std::string password;
+    std::string dbname;
+    unsigned int port;
 };
 
 extern Database db;

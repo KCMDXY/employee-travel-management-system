@@ -1,6 +1,7 @@
 #include "server.h"
 #include "controller/employee_controller.h"
 #include "controller/admin_controller.h"
+#include "utils/logger.h"
 #include <fstream>
 #include <sstream>
 #include <iomanip>
@@ -125,7 +126,7 @@ void setup_routes(httplib::Server& server) {
 </div></div></div>
 <div class="home-footer">&copy; 2026 Business Trip Management System</div></div>
 <script>lucide.createIcons();</script></body></html>)html";
-        res.set_content(html, "text/html");
+        res.set_content(html, "text/html; charset=UTF-8");
     });
 
     // ==================== 员工端路由 ====================
@@ -177,15 +178,24 @@ void setup_routes(httplib::Server& server) {
 // 程序入口
 // ============================================================
 int main() {
+    Logger::setLevel(Logger::LOG_DEBUG);
+    Logger::logInfo("员工出差管理系统启动中...");
+
     if (!db.connect("localhost", "root", "123456", "business_trip_system", 3306)) {
-        std::cerr << "Database connection failed: " << db.getLastError() << std::endl;
+        std::string errorMsg = "数据库连接失败: " + db.getLastError();
+        Logger::logError(errorMsg);
+        std::cerr << errorMsg << std::endl;
         return 1;
     }
-    std::cout << "Database connected successfully" << std::endl;
+    Logger::logInfo("数据库连接成功");
 
     httplib::Server server;
     setup_routes(server);
+    
+    Logger::logInfo("服务器启动成功，运行在 http://localhost:8080");
     std::cout << "Server running on http://localhost:8080" << std::endl;
+    
     server.start("0.0.0.0", 8080);
+    Logger::logInfo("服务器停止");
     return 0;
 }
