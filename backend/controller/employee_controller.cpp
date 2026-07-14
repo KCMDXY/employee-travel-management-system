@@ -201,25 +201,23 @@ void EmployeeController::confirmTask(const httplib::Request& req, httplib::Respo
     std::string empId = p["emp_id"];
 
     if (tripId.empty()) {
-        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        res.set_content("{\"success\":false,\"message\":\"任务ID为空\"}", "application/json");
         Logger::logWarning("任务确认失败: 任务ID为空");
         return;
     }
 
     if (!InputValidator::isValidEmpId(empId)) {
-        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        res.set_content("{\"success\":false,\"message\":\"工号格式不正确\"}", "application/json");
         Logger::logWarning("任务确认失败: 工号格式不正确 - " + empId);
         return;
     }
 
     if (tripModel.confirmTask(SecurityUtils::escapeSQL(tripId))) {
-        res.set_content(
-            EmployeeView::renderTaskOpSuccess(empId, "任务已确认"), "text/html; charset=UTF-8");
+        res.set_content("{\"success\":true,\"message\":\"任务已确认\"}", "application/json");
         Logger::logInfo("任务确认成功: " + tripId + ", 员工: " + empId);
     } else {
-        std::string errorMsg = db.getLastError();
-        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
-        Logger::logError("任务确认失败: " + tripId + ", 员工: " + empId + ", 错误: " + errorMsg);
+        res.set_content("{\"success\":false,\"message\":\"操作失败\"}", "application/json");
+        Logger::logError("任务确认失败: " + tripId + ", 员工: " + empId);
     }
 }
 
@@ -233,24 +231,43 @@ void EmployeeController::completeTask(const httplib::Request& req, httplib::Resp
     std::string empId = p["emp_id"];
 
     if (tripId.empty()) {
-        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        res.set_content("{\"success\":false,\"message\":\"任务ID为空\"}", "application/json");
         Logger::logWarning("任务完成失败: 任务ID为空");
         return;
     }
 
     if (!InputValidator::isValidEmpId(empId)) {
-        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
+        res.set_content("{\"success\":false,\"message\":\"工号格式不正确\"}", "application/json");
         Logger::logWarning("任务完成失败: 工号格式不正确 - " + empId);
         return;
     }
 
     if (tripModel.completeTask(SecurityUtils::escapeSQL(tripId))) {
-        res.set_content(
-            EmployeeView::renderTaskOpSuccess(empId, "任务已完成"), "text/html; charset=UTF-8");
+        res.set_content("{\"success\":true,\"message\":\"任务已完成\"}", "application/json");
         Logger::logInfo("任务完成成功: " + tripId + ", 员工: " + empId);
     } else {
-        std::string errorMsg = db.getLastError();
-        res.set_content(EmployeeView::renderTaskOpFail(empId), "text/html; charset=UTF-8");
-        Logger::logError("任务完成失败: " + tripId + ", 员工: " + empId + ", 错误: " + errorMsg);
+        res.set_content("{\"success\":false,\"message\":\"操作失败\"}", "application/json");
+        Logger::logError("任务完成失败: " + tripId + ", 员工: " + empId);
+    }
+}
+
+// ============================================================
+// ⑩ 标记通知已读
+// ============================================================
+void EmployeeController::markRead(const httplib::Request& req, httplib::Response& res) {
+    auto p = parse_form_data(req.body);
+    std::string notifyId = p["notify_id"];
+
+    if (notifyId.empty()) {
+        res.set_content("{\"success\":false,\"message\":\"通知ID为空\"}", "application/json");
+        return;
+    }
+
+    if (tripModel.markNotificationRead(SecurityUtils::escapeSQL(notifyId))) {
+        res.set_content("{\"success\":true,\"message\":\"已标为已读\"}", "application/json");
+        Logger::logInfo("通知标记已读: " + notifyId);
+    } else {
+        res.set_content("{\"success\":false,\"message\":\"操作失败\"}", "application/json");
+        Logger::logError("通知标记已读失败: " + notifyId);
     }
 }

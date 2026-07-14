@@ -202,3 +202,9 @@ std::vector<NotificationData> TripModel::getNotificationsByEmpId(const std::stri
     }
     return list;
 }
+
+bool TripModel::markNotificationRead(const std::string& notifyId) {
+    return db.execute(
+        "UPDATE trip_notification SET notify_read_status = 1 "
+        "WHERE notify_id = '" + notifyId + "'");
+}

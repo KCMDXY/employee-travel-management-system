@@ -140,6 +140,7 @@ void setup_routes(httplib::Server& server) {
     server.Get("/employee/task_confirm",     [&](const httplib::Request& req, httplib::Response& res) { empCtrl.taskConfirm(req, res); });
     server.Post("/employee/confirm_task",    [&](const httplib::Request& req, httplib::Response& res) { empCtrl.confirmTask(req, res); });
     server.Post("/employee/complete_task",   [&](const httplib::Request& req, httplib::Response& res) { empCtrl.completeTask(req, res); });
+    server.Post("/employee/mark_read",       [&](const httplib::Request& req, httplib::Response& res) { empCtrl.markRead(req, res); });
 
     // ==================== 管理端路由 ====================
     server.Get("/admin",                     [&](const httplib::Request& req, httplib::Response& res) { adminCtrl.index(req, res); });

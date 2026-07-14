@@ -46,6 +46,9 @@ public:
     /* POST /employee/complete_task — 完成任务 */
     void completeTask(const httplib::Request& req, httplib::Response& res);
 
+    /* POST /employee/mark_read — 标记通知已读 */
+    void markRead(const httplib::Request& req, httplib::Response& res);
+
 private:
     EmployeeModel empModel;
     TripModel tripModel;

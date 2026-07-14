@@ -55,6 +55,7 @@ public:
 
     /* ----- 出差通知 ----- */
     std::vector<NotificationData> getNotificationsByEmpId(const std::string& empId);
+    bool markNotificationRead(const std::string& notifyId);
 };
 
 #endif
