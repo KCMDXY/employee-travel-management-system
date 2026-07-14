@@ -145,11 +145,17 @@ bool TripModel::submitApplication(const std::string& empId,
         + startTime.substr(8, 2) + startTime.substr(11, 2)
         + startTime.substr(14, 2) + "_" + empId;
 
+    // 替换 T 为空格以兼容 MySQL DATETIME 格式
+    std::string sqlStart = startTime;
+    std::string sqlEnd = endTime;
+    for (auto& c : sqlStart) { if (c == 'T') c = ' '; }
+    for (auto& c : sqlEnd) { if (c == 'T') c = ' '; }
+
     return db.execute(
         "INSERT INTO trip_application (app_id, emp_id, app_location, "
         "app_start_time, app_end_time, app_reason, app_status, app_submit_time) "
         "VALUES ('" + appId + "', '" + empId + "', '" + location + "', '"
-        + startTime + ":00', '" + endTime + ":00', '"
+        + sqlStart + ":00', '" + sqlEnd + ":00', '"
         + reason + "', '待审批', NOW())");
 }
 
@@ -195,4 +201,10 @@ std::vector<NotificationData> TripModel::getNotificationsByEmpId(const std::stri
         list.push_back(n);
     }
     return list;
+}
+
+bool TripModel::markNotificationRead(const std::string& notifyId) {
+    return db.execute(
+        "UPDATE trip_notification SET notify_read_status = 1 "
+        "WHERE notify_id = '" + notifyId + "'");
 }

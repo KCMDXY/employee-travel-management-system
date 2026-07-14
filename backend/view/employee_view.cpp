@@ -6,8 +6,7 @@
 /* ==========================================================
  * ① 工作台首页
  * ========================================================== */
-std::string EmployeeView::renderIndex(int deptCount, int empCount,
-                                       int tripCount, int pendCount) {
+std::string EmployeeView::renderIndex(int deptCount, int empCount, int pendCount) {
     std::string html = Layout::employeeHeader();
     html += R"(
 <div class="page-header fade-up">
@@ -39,23 +38,6 @@ std::string EmployeeView::renderIndex(int deptCount, int empCount,
 <div class="quick-icon" style="background: linear-gradient(135deg, #ede9fe, #c4b5fd);"><i data-lucide="check-square" style="width: 22px; height: 22px; color: #7b61ff;"></i></div>
 <span>任务确认</span>
 </a>
-</div>
-</div>
-<div class="card fade-up d3">
-<div class="card-header"><h3><i data-lucide="bar-chart-2"></i>系统数据概览</h3></div>
-<div class="overview-grid">
-<div class="overview-item">
-<div class="overview-num" style="color: #3b82f6;">)" + std::to_string(tripCount) + R"(</div>
-<div class="overview-label">出差任务总数</div>
-</div>
-<div class="overview-item">
-<div class="overview-num" style="color: #22c55e;">)" + std::to_string(empCount) + R"(</div>
-<div class="overview-label">在职员工</div>
-</div>
-<div class="overview-item">
-<div class="overview-num" style="color: #f59e0b;">)" + std::to_string(pendCount) + R"(</div>
-<div class="overview-label">待审批申请</div>
-</div>
 </div>
 </div>
 )";
@@ -198,6 +180,28 @@ std::string EmployeeView::renderNotifForm() {
 
 std::string EmployeeView::renderNotifList(const std::vector<NotificationData>& notifs) {
     std::string html = Layout::employeeHeader();
+    html += R"(<style>
+.toast-n{position:fixed;top:20px;right:20px;z-index:9999;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,0.15);transform:translateX(120%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);max-width:360px;display:flex;align-items:center;gap:10px}
+.toast-n.show{transform:translateX(0)}
+.toast-n.success{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.toast-n.error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.toast-n svg{width:20px;height:20px;flex-shrink:0}
+</style>
+<div id="toast-n" class="toast-n"></div>
+<script>
+function notifToast(msg, type){
+    var t=document.getElementById('toast-n');t.className='toast-n '+type;
+    t.innerHTML=(type==='success'?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>')+msg;
+    t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500);
+}
+function markRead(notifyId, btn){
+    btn.disabled=true;var x=new XMLHttpRequest();
+    x.open('POST','/employee/mark_read',true);x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+    x.onload=function(){if(x.status===200){var r=JSON.parse(x.responseText);if(r.success){notifToast(r.message,'success');btn.innerHTML='<span class=\"tag tag-success\">已读</span>'}else{notifToast(r.message,'error');btn.disabled=false}}else{notifToast('网络错误','error');btn.disabled=false}};
+    x.onerror=function(){notifToast('网络错误','error');btn.disabled=false};
+    x.send('notify_id='+encodeURIComponent(notifyId));
+}
+</script>)";
     html += R"(<div class="page-header fade-up"><h1>出差通知</h1></div>)";
 
     if (notifs.empty()) {
@@ -211,12 +215,16 @@ std::string EmployeeView::renderNotifList(const std::vector<NotificationData>& n
 <div class="stat-item"><div class="stat-icon orange"><i data-lucide="circle"></i></div><div class="stat-content"><div class="num">)" + std::to_string(unread) + R"(</div><div class="lbl">未读</div></div></div>
 <div class="stat-item"><div class="stat-icon green"><i data-lucide="check"></i></div><div class="stat-content"><div class="num">)" + std::to_string((int)notifs.size() - unread) + R"(</div><div class="lbl">已读</div></div></div>
 </div>
-<div class="table-wrap fade-up d2"><table><tr><th>出差地点</th><th>时间</th><th>通知内容</th><th>发送时间</th><th>状态</th></tr>)";
+<div class="table-wrap fade-up d2"><table><tr><th>出差地点</th><th>时间</th><th>通知内容</th><th>发送时间</th><th>状态</th><th>操作</th></tr>)";
         for (auto& row : notifs) {
             std::string b = (row.notify_read_status == "1")
                 ? R"(<span class="tag tag-success">已读</span>)"
                 : R"(<span class="tag tag-warning">未读</span>)";
-            html += R"(<tr><td>)" + SecurityUtils::escapeHTML(row.trip_location) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_start_time) + R"(</td><td class="text-cell">)" + SecurityUtils::escapeHTML(row.notify_content) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.notify_send_time) + R"(</td><td>)" + b + R"(</td></tr>)";
+            std::string nid = SecurityUtils::escapeHTML(row.notify_id);
+            std::string action = (row.notify_read_status == "0")
+                ? "<button class=\"btn btn-default btn-sm\" onclick=\"markRead('" + nid + "',this)\">标为已读</button>"
+                : "";
+            html += R"(<tr><td>)" + SecurityUtils::escapeHTML(row.trip_location) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_start_time) + R"(</td><td class="text-cell">)" + SecurityUtils::escapeHTML(row.notify_content) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.notify_send_time) + R"(</td><td>)" + b + R"(</td><td class="actions">)" + action + R"(</td></tr>)";
         }
         html += R"(</table></div>)";
     }
@@ -325,6 +333,26 @@ std::string EmployeeView::renderTaskQueryForm(int totalTrips, int pendingTrips) 
 std::string EmployeeView::renderTaskList(const std::vector<TripData>& trips,
                                           const std::string& empId) {
     std::string html = Layout::employeeHeader();
+    html += R"(<style>
+.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,0.15);transform:translateX(120%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);max-width:360px;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateX(0)}
+.toast-success{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.toast-error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.toast svg{width:20px;height:20px;flex-shrink:0}
+</style>
+<div id="toast" class="toast"></div>
+<script>
+function showToast(msg, type){
+    var t=document.getElementById('toast');t.className='toast toast-'+type;t.innerHTML=(type==='success'?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>')+msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500);
+}
+function doOp(url, tripId, empId, btn){
+    btn.disabled=true;var x=new XMLHttpRequest();
+    x.open('POST',url,true);x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+    x.onload=function(){if(x.status===200){var r=JSON.parse(x.responseText);if(r.success){showToast(r.message,'success');btn.closest('td').previousElementSibling.innerHTML=btn.closest('td').innerHTML='';btn.closest('td').innerHTML='<span class="tag tag-success">已完成</span>'}else{showToast(r.message,'error');btn.disabled=false}}else{showToast('网络错误','error');btn.disabled=false}};
+    x.onerror=function(){showToast('网络错误','error');btn.disabled=false};
+    x.send('trip_id='+encodeURIComponent(tripId)+'&emp_id='+encodeURIComponent(empId));
+}
+</script>)";
     html += R"(<div class="page-header fade-up"><h1>出差任务确认</h1></div>)";
 
     if (trips.empty()) {
@@ -349,12 +377,14 @@ std::string EmployeeView::renderTaskList(const std::vector<TripData>& trips,
             else badge = R"(<span class="tag tag-success">已完成</span>)";
 
             std::string actions;
+            std::string tid = SecurityUtils::escapeHTML(row.trip_id);
+            std::string eid = SecurityUtils::escapeHTML(empId);
             if (row.trip_status == "待确认")
-                actions = R"(<form method="post" action="/employee/confirm_task" style="display:inline"><input type="hidden" name="trip_id" value=")" + SecurityUtils::escapeHTML(row.trip_id) + R"("><input type="hidden" name="emp_id" value=")" + SecurityUtils::escapeHTML(empId) + R"("><button class="btn btn-success btn-sm"><i data-lucide="check"></i>确认</button></form>)";
+                actions = "<button class=\"btn btn-success btn-sm\" onclick=\"doOp('/employee/confirm_task','" + tid + "','" + eid + "',this)\"><i data-lucide=\"check\"></i>确认</button>";
             else if (row.trip_status == "进行中")
-                actions = R"(<form method="post" action="/employee/complete_task" style="display:inline"><input type="hidden" name="trip_id" value=")" + SecurityUtils::escapeHTML(row.trip_id) + R"("><input type="hidden" name="emp_id" value=")" + SecurityUtils::escapeHTML(empId) + R"("><button class="btn btn-primary btn-sm"><i data-lucide="check-circle"></i>完成</button></form>)";
+                actions = "<button class=\"btn btn-primary btn-sm\" onclick=\"doOp('/employee/complete_task','" + tid + "','" + eid + "',this)\"><i data-lucide=\"check-circle\"></i>完成</button>";
 
-            html += R"(<tr><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_id) + R"(</td><td>)" + SecurityUtils::escapeHTML(row.trip_location) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_start_time) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_end_time) + R"(</td><td class="text-cell">)" + SecurityUtils::escapeHTML(row.trip_description) + R"(</td><td>)" + badge + R"(</td><td class="actions">)" + actions + R"(</td></tr>)";
+            html += R"(<tr><td class="mono-cell">)" + tid + R"(</td><td>)" + SecurityUtils::escapeHTML(row.trip_location) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_start_time) + R"(</td><td class="mono-cell">)" + SecurityUtils::escapeHTML(row.trip_end_time) + R"(</td><td class="text-cell">)" + SecurityUtils::escapeHTML(row.trip_description) + R"(</td><td>)" + badge + R"(</td><td class="actions">)" + actions + R"(</td></tr>)";
         }
         html += R"(</table></div>)";
     }

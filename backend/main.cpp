@@ -140,6 +140,7 @@ void setup_routes(httplib::Server& server) {
     server.Get("/employee/task_confirm",     [&](const httplib::Request& req, httplib::Response& res) { empCtrl.taskConfirm(req, res); });
     server.Post("/employee/confirm_task",    [&](const httplib::Request& req, httplib::Response& res) { empCtrl.confirmTask(req, res); });
     server.Post("/employee/complete_task",   [&](const httplib::Request& req, httplib::Response& res) { empCtrl.completeTask(req, res); });
+    server.Post("/employee/mark_read",       [&](const httplib::Request& req, httplib::Response& res) { empCtrl.markRead(req, res); });
 
     // ==================== 管理端路由 ====================
     server.Get("/admin",                     [&](const httplib::Request& req, httplib::Response& res) { adminCtrl.index(req, res); });
@@ -181,7 +182,7 @@ int main() {
     Logger::setLevel(Logger::LOG_DEBUG);
     Logger::logInfo("员工出差管理系统启动中...");
 
-    if (!db.connect("localhost", "root", "123456", "business_trip_system", 3306)) {
+    if (!db.connect("localhost", "root", "qwe123", "business_trip_system", 3306)) {
         std::string errorMsg = "数据库连接失败: " + db.getLastError();
         Logger::logError(errorMsg);
         std::cerr << errorMsg << std::endl;
