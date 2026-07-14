@@ -11,8 +11,7 @@
 class EmployeeView {
 public:
     /* 工作台首页：统计行 + 快速操作卡片 + 系统数据概览 */
-    static std::string renderIndex(int deptCount, int empCount,
-                                   int tripCount, int pendCount);
+    static std::string renderIndex(int deptCount, int empCount, int pendCount);
 
     /* 个人信息页：查询表单（空工号时） */
     static std::string renderProfileForm();

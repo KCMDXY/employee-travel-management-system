@@ -23,11 +23,10 @@ void EmployeeController::index(const httplib::Request& req, httplib::Response& r
         db.queryResult("SELECT COUNT(*) as c FROM department")[0]["c"]);
     int empCount = std::stoi(
         db.queryResult("SELECT COUNT(*) as c FROM employee")[0]["c"]);
-    int tripCount = tripModel.getTripCount();
     int pendCount = tripModel.getPendingAppCount();
 
     std::string html = EmployeeView::renderIndex(
-        deptCount, empCount, tripCount, pendCount);
+        deptCount, empCount, pendCount);
     res.set_content(html, "text/html; charset=UTF-8");
 }
 

@@ -6,8 +6,7 @@
 /* ==========================================================
  * ① 工作台首页
  * ========================================================== */
-std::string EmployeeView::renderIndex(int deptCount, int empCount,
-                                       int tripCount, int pendCount) {
+std::string EmployeeView::renderIndex(int deptCount, int empCount, int pendCount) {
     std::string html = Layout::employeeHeader();
     html += R"(
 <div class="page-header fade-up">
@@ -39,23 +38,6 @@ std::string EmployeeView::renderIndex(int deptCount, int empCount,
 <div class="quick-icon" style="background: linear-gradient(135deg, #ede9fe, #c4b5fd);"><i data-lucide="check-square" style="width: 22px; height: 22px; color: #7b61ff;"></i></div>
 <span>任务确认</span>
 </a>
-</div>
-</div>
-<div class="card fade-up d3">
-<div class="card-header"><h3><i data-lucide="bar-chart-2"></i>系统数据概览</h3></div>
-<div class="overview-grid">
-<div class="overview-item">
-<div class="overview-num" style="color: #3b82f6;">)" + std::to_string(tripCount) + R"(</div>
-<div class="overview-label">出差任务总数</div>
-</div>
-<div class="overview-item">
-<div class="overview-num" style="color: #22c55e;">)" + std::to_string(empCount) + R"(</div>
-<div class="overview-label">在职员工</div>
-</div>
-<div class="overview-item">
-<div class="overview-num" style="color: #f59e0b;">)" + std::to_string(pendCount) + R"(</div>
-<div class="overview-label">待审批申请</div>
-</div>
 </div>
 </div>
 )";
