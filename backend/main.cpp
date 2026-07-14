@@ -182,7 +182,7 @@ int main() {
     Logger::setLevel(Logger::LOG_DEBUG);
     Logger::logInfo("员工出差管理系统启动中...");
 
-    if (!db.connect("localhost", "root", "qwe123", "business_trip_system", 3306)) {
+    if (!db.connect("localhost", "root", "123456", "business_trip_system", 3306)) {
         std::string errorMsg = "数据库连接失败: " + db.getLastError();
         Logger::logError(errorMsg);
         std::cerr << errorMsg << std::endl;
