@@ -65,8 +65,29 @@ bool SecurityUtils::validateTime(const std::string& time) {
 }
 
 bool SecurityUtils::validateDateTime(const std::string& datetime) {
-    std::regex pattern(R"(^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]) ([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$)");
-    return std::regex_match(datetime, pattern);
+    if (datetime.length() < 16) return false;
+    if (datetime[4] != '-' || datetime[7] != '-') return false;
+    if (datetime[10] != 'T' && datetime[10] != ' ') return false;
+    if (datetime[13] != ':') return false;
+    for (int i = 0; i < 10; i++) {
+        if (i == 4 || i == 7) continue;
+        if (!isdigit(datetime[i])) return false;
+    }
+    int m = (datetime[5]-'0')*10 + (datetime[6]-'0');
+    int d = (datetime[8]-'0')*10 + (datetime[9]-'0');
+    if (m < 1 || m > 12) return false;
+    if (d < 1 || d > 31) return false;
+    int h = (datetime[11]-'0')*10 + (datetime[12]-'0');
+    int min = (datetime[14]-'0')*10 + (datetime[15]-'0');
+    if (h < 0 || h > 23) return false;
+    if (min < 0 || min > 59) return false;
+    if (datetime.length() > 16) {
+        if (datetime[16] != ':') return false;
+        if (datetime.length() < 19) return false;
+        int s = (datetime[17]-'0')*10 + (datetime[18]-'0');
+        if (s < 0 || s > 59) return false;
+    }
+    return true;
 }
 
 bool SecurityUtils::validateLength(const std::string& str, int minLen, int maxLen) {

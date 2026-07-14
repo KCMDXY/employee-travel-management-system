@@ -293,7 +293,7 @@ void AdminController::importPost(const httplib::Request& req, httplib::Response&
         return;
     }
     
-    for (char c : content) {
+    for (unsigned char c : content) {
         if (c < 0x20 && c != '\r' && c != '\n' && c != '\t') {
             res.set_content(AdminView::renderError("文件包含非法字符", "/admin/import"), "text/html; charset=UTF-8");
             Logger::logWarning("CSV导入文件包含非法字符");
